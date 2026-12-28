@@ -52,7 +52,7 @@ def ghi(p):
 
 
 def test_block_film_voices_and_speakers_exist():
-    tep = [t for t in os.listdir(os.path.join(GOC, 'khoi', 'phim')) if t.endswith('.js') and t != 'kich_ban.js']      # kich_ban.js picks its voices from the script
+    tep = [t for t in os.listdir(os.path.join(GOC, 'khoi', 'phim')) if t.endswith('.js') and t not in ('kich_ban.js', 'nhan_vat.js')]      # kich_ban.js picks its voices from the script, nhan_vat.js is a silent character sheet
     assert tep
     for t in tep:
         s = doc('khoi', 'phim', t)
