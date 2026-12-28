@@ -126,11 +126,11 @@ export function pho(o = {}) { // street along z, houses face it; the gate closes
 
 // ---------------------------------------------------------------- light and sky
 const TROI = {
-  ngay: { tren: '#4f9fe0', duoi: '#d8effb', nang: '#fff1d6', kn: 3.3, hs: '#cfe6ff', hd: '#a38f6a', kh: 1.35, h: [-.55, 1, .6], mo: '#cfe7f5', may: '#ffffff' },
-  chieu: { tren: '#e58a4e', duoi: '#ffdf9e', nang: '#ffc27a', kn: 3.4, hs: '#ffdcb8', hd: '#8a6a58', kh: 1.15, h: [-.75, .55, .75], mo: '#ffd09a', may: '#ffe3c0' },
+  ngay: { tren: '#2f8be0', duoi: '#c4e6fb', nang: '#fff1d6', kn: 3.3, hs: '#cfe6ff', hd: '#a38f6a', kh: 1.35, h: [-.55, 1, .6], mo: '#cfe7f5', may: '#ffffff' },
+  chieu: { tren: '#5a6ab0', duoi: '#ffb878', nang: '#ffb878', kn: 3.2, hs: '#ffdcb8', hd: '#8a6a58', kh: 1.15, h: [-.75, .55, .75], mo: '#ffd09a', may: '#ffe3c0' },
   sang: { tren: '#6fb6ee', duoi: '#ffeccb', nang: '#ffe6b8', kn: 3.4, hs: '#e4efff', hd: '#a8926c', kh: 1.35, h: [.7, .7, .8], mo: '#f4e8d2', may: '#fff6ea' },
-  dem: { tren: '#0b1738', duoi: '#2f4a86', nang: '#b4ccff', kn: 2.0, hs: '#8fabf0', hd: '#4c4a6a', kh: 1.25, h: [-.5, 1, .7], mo: '#1d2f63', may: '#3b5290' },
-  demnha: { tren: '#0b1738', duoi: '#2f4a86', nang: '#ffd8a0', kn: 2.5, hs: '#ffe2bd', hd: '#7a5a48', kh: 1.0, h: [-.45, 1, .8], mo: '#1d2f63', may: '#3b5290' },
+  dem: { tren: '#060b1f', duoi: '#1b2c5c', nang: '#ffe0b4', kn: 2.1, hs: '#8f9fe8', hd: '#6a4a58', kh: 1.35, h: [-.6, .85, .9], mo: '#131d40', may: '#1c2850' },
+  demnha: { tren: '#060b1f', duoi: '#1b2c5c', nang: '#ffd8a0', kn: 2.2, hs: '#ffe2bd', hd: '#7a5a48', kh: .9, h: [-.45, 1, .8], mo: '#1d2f63', may: '#3b5290' },
   xua: { tren: '#cfae78', duoi: '#f4e2b6', nang: '#ffe2a8', kn: 3.0, hs: '#fff0d0', hd: '#9a7a50', kh: 1.3, h: [-.6, .8, .6], mo: '#ecd6a6', may: '#fbeccb' },
 };
 export function troi(scene, kieu, tam_ = [0, 0, 0], rong = 13, sau = 1) { // sau: which side (sign of z) the sun stands on, so faces are lit

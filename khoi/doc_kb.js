@@ -55,10 +55,13 @@ export function docNguoi(s) {
   if (p.cu.includes('chay') && p.mat === 'so' && !/sợ|scared|afraid/i.test(s)) p.mat = ''; // English "run" is running, not trembling
   if (p.cu.includes('chay')) p.cu = p.cu.filter(k => k !== 'run'); if (p.mat === 'ngu' && p.cu.some(k => ['cui', 'ngoi', 'quy'].includes(k))) p.cu = ['guc']; return p;
 }
+const gocMay = s => { const t = tu(s); return co(t, 'trên cao|nhìn xuống|top|overhead|above') ? 'cao' : co(t, 'thấp|nhìn lên|low') ? 'thap' : co(t, 'cận|sát|close*') ? 'can' : co(t, 'xa|toàn cảnh|wide') ? 'xa' : ''; };
 export function docHinh(s) {
-  const h = { nguoi: [], dam: null, vat: null };
+  const h = { nguoi: [], dam: null, vat: null, co: [], may: '' };
   for (const x of tach(s, ';')) {
     const v = x.match(/^(HÌNH|PROP|OBJECT)\s*:\s*([^(]+)(?:\((.*)\))?/is); if (v) { h.vat = { ten: gon(v[2]), chu: boNgoac(v[3] || '') }; continue; }
+    const e = x.match(/^(CÓ|WITH)\s*:\s*([^(]+)(?:\((.*)\))?\s*$/is); if (e) { const ds = tach(e[3] || '', ','), chu = ds.filter(q => /^["“]/.test(q) || (q === q.toUpperCase() && /\p{L}/u.test(q))); h.co.push({ ten: gon(e[2]), chu: chu.map(boNgoac), co: ds.filter(q => !chu.includes(q)).map(q => q.toLowerCase()) }); continue; }
+    const mq = x.match(/^(MÁY|CAMERA)\s*:\s*(.+)$/is); if (mq) { h.may = gocMay(mq[2]); continue; }
     const p = docNguoi(x); if (p.dam) h.dam = p; else if (p.ai) h.nguoi.push(p);
   }
   return h;
@@ -80,7 +83,7 @@ export function docKichBan(text) {
     else if (L === 'ke' || L === 'ket') { const [loi, ...h] = tach(sau, '|'); if (loi) kb.doan.push({ loi, ai: '', noi, ...docHinh(h.join(';')), ket: L === 'ket' }); }
     else if (dau) { // "Name (mood): words | others"
       const p = docNguoi(dau), [loi, ...h] = tach(sau, '|'); if (!loi || p.ai.length > 30) { kb.bao.push('Bỏ qua dòng: ' + d.slice(0, 60)); continue; }
-      const o = docHinh(h.join(';')); p.noi = true; const cu = o.nguoi.findIndex(x => x.ai === p.ai); if (cu >= 0) o.nguoi.splice(cu, 1); kb.doan.push({ loi: loi.replace(/^["“]|["”]$/g, ''), ai: p.ai, noi, nguoi: [p, ...o.nguoi], dam: o.dam, vat: o.vat });
+      const o = docHinh(h.join(';')); p.noi = true; const cu = o.nguoi.findIndex(x => x.ai === p.ai); if (cu >= 0) o.nguoi.splice(cu, 1); kb.doan.push({ loi: loi.replace(/^["“]|["”]$/g, ''), ai: p.ai, noi, nguoi: [p, ...o.nguoi], dam: o.dam, vat: o.vat, co: o.co, may: o.may });
     } else kb.bao.push('Bỏ qua dòng: ' + d.slice(0, 60));
   }
   kb.bai = baiDong.join('\n').trim(); kb.keBoi ||= Object.keys(kb.vai)[0] || (kb.ngon === 'en' ? 'I' : 'Tôi'); kb.vai[kb.keBoi] ??= '';

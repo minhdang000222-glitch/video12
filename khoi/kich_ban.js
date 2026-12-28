@@ -3,6 +3,8 @@
 import { THREE, kep, em, nay, rng, nguoi, chat, tru, hop, cam, co as cos } from './the_gioi.js';
 import { docKichBan, tu, co } from './doc_kb.js';
 import { noi, doVat, nhanDau, nenRo, troiRoi } from './noi.js';
+import { timNhanVat } from './nhan_vat.js';
+import { datHieuUng, loaiHieuUng } from './hieu_ung.js';
 const PI = Math.PI;
 
 // ---------------------------------------------------------------- looks and voices from a short description
@@ -24,14 +26,17 @@ export function taNguoi(ten, ta, i) {
   if (co(d, 'thị trưởng|mayor|ảo thuật*|magician|quý ông|gentleman|giàu|rich')) Object.assign(o, { mu: 'chop', muMau: '#2b2a33', ao: '#5a2f6e', khoac: '#f6ead2', ria: '#4a413c', co: 1.06 });
   if (co(d, 'cảnh sát|bảo vệ|công an|police*|officer|guard|sheriff|security')) Object.assign(o, { mu: 'ket', muMau: '#24407a', ao: '#2f56a0', quan: '#24304e', khoac: '', vay: 0 });
   if (co(d, 'bác sĩ|y tá|khoa học|doctor|nurse|scientist')) Object.assign(o, { ao: '#f6f8fa', khoac: '#8fd0e8', kinh: 1, vay: 0 });
+  if (!gia && co(d, 'trẻ|young|chú rể|groom')) { delete o.ria; delete o.khoac; if (loai === 'bo') o.toc = 'roi'; }
   if (co(d, 'giáo viên|cô giáo|thầy*|hiệu trưởng|teacher|principal|librarian')) Object.assign(o, { kinh: 1 });
   if (co(d, 'nông dân|farmer')) Object.assign(o, { mu: 'non' }); if (co(d, 'đầu bếp|chủ quán|thợ bánh|phục vụ|chef|baker|waiter|waitress|cook')) Object.assign(o, { tap_de: '#fff1da', khoac: '' });
   if (co(d, 'sếp|giám đốc|ông chủ|boss|ceo|manager|lawyer|businessman')) Object.assign(o, { ao: '#2f3a52', khoac: '#f6f3ea', quan: '#262d40' }); if (co(d, 'giao hàng|bưu tá|shipper|đưa thư|courier|mailman|delivery|postman')) Object.assign(o, { mu: 'ket', muMau: '#e2392f', ao: '#e2392f', cap: '#8a5a34', khoac: '' });
   if (co(d, 'bí ẩn|người lạ|stranger|mysterious')) Object.assign(o, { mu: 'chop', muMau: '#1e1c24', ao: '#2b2a33', khoac: '', ria: '' }); if (co(d, 'hiệp sĩ|lính|knight|soldier')) Object.assign(o, { mu: 'sat', ao: '#b0382c', giap: '#4a2c20' });
   if (co(d, 'râu|bearded|beard')) o.rau = o.tocMau; if (co(d, 'kính|glasses')) o.kinh = 1; if (co(d, 'khăn|scarf')) o.khan = mauCua(d, 'khăn', 'scarf') || '#58c0ae'; if (co(d, 'ba lô|balo|cặp|backpack')) o.cap = '#3c62c4'; if (co(d, 'áo sọc|kẻ sọc|striped')) o.aoHoa = 'soc'; if (co(d, 'chấm bi|polka')) o.aoHoa = 'cham'; if (co(d, 'caro|plaid|checkered')) o.aoHoa = 'caro';
   if (co(d, 'tóc dài|long hair')) o.toc = 'dai'; if (co(d, 'tóc búi|bun')) o.toc = 'bui'; if (co(d, 'hói|bald')) o.toc = 'hoi'; if (co(d, 'tóc rối|messy|spiky')) o.toc = 'roi'; if (co(d, 'mũ lưỡi trai|cap')) o.mu = 'ket';
-  const ao = mauCua(d, 'áo|váy|hoodie|đồ|bộ đồ', 'shirt|hoodie|jacket|coat|dress|sweater|suit|vest|uniform|tee|t-shirt'); if (ao) o.ao = ao; const toc = mauCua(d, 'tóc', 'hair'); if (toc) o.tocMau = toc; const mu = mauCua(d, 'mũ', 'hat|cap'); if (mu) { o.muMau = mu; o.mu ??= 'ket'; } const q = mauCua(d, 'quần', 'pants|jeans|trousers|shorts'); if (q) o.quan = q;
-  for (const k in o) if (o[k] === '' || o[k] === 0) delete o[k]; return { o, loai };
+  const ao = MAU[(d.match(new RegExp(`(?:đồng phục|uniform)(?: [^ ]+){0,6}? (${DS}) `, 'u')) || d.match(new RegExp(` (${DS}) (?:[^ ]+ )?uniform`, 'u')))?.[1]] || mauCua(d, 'áo|váy|hoodie|đồ|bộ đồ', 'shirt|hoodie|jacket|coat|dress|sweater|suit|vest|uniform|tee|t-shirt'); if (ao) o.ao = ao; const toc = mauCua(d, 'tóc', 'hair'); if (toc) o.tocMau = toc; const mu = mauCua(d, 'mũ', 'hat|cap'); if (mu) { o.muMau = mu; o.mu ??= 'ket'; } const q = mauCua(d, 'quần', 'pants|jeans|trousers|shorts'); if (q) o.quan = q;
+  const nv = timNhanVat(ten, ta); if (nv) { for (const k of ['ria', 'rau', 'kinh', 'gia', 'nhan', 'mayMau', 'vay', 'khoac', 'tayNgan', 'aoHoa']) delete o[k]; Object.assign(o, nv.mac, ao ? { ao } : {}, q ? { quan: q } : {}, nv.khoa); }
+  if (co(d, 'đồng phục|đội|uniform|crew')) { Object.assign(o, { dong_phuc: 1, quan: q || o.ao, giay: '#2b2a33' }); for (const k of ['mu_ao', 'khoac', 'vay', 'aoHoa']) delete o[k]; } if (co(d, 'mũ bảo hộ|hard hat|helmet')) { o.mu = 'baoho'; o.muMau = mu || '#ffffff'; }
+  for (const k in o) if (o[k] === '' || o[k] === 0) delete o[k]; return { o, loai: nv ? 'chinh' : loai, nv };
 }
 const DAN = [{ toc: 'bui', tocMau: '#7a4030', ao: '#c0508e', tap_de: '#fff1da', vay: 1, tayNgan: 1 }, { tocMau: '#6a4030', ao: '#3f8fc8', khoac: '#f6ead2', quan: '#4a3a34', ria: '#2a1f1d', mu: 'ket', muMau: '#d8352c' }, { toc: 'dai', tocMau: '#c08a3a', ao: '#e8a03a', quan: '#4a5a80' }, { toc: 'ngan', tocMau: '#4a3630', ao: '#4c9a3f', aoHoa: 'soc', quan: '#33457c' }, { toc: 'bui', tocMau: '#a9a4a2', ao: '#b04a48', khoac: '#ffe9c4', gia: 1, nhan: 1, kinh: 1, co: .93 }, { toc: 'hoi', tocMau: '#9a948e', ao: '#58709c', khoac: '#efe0c0', gia: 1, ria: '#8d8782' }, { toc: 'hai', tocMau: '#8a4630', ao: '#ffcf30', vay: 1, vayMau: '#e8567a', co: .74 }, { toc: 'roi', tocMau: '#5a3a2a', ao: '#8450c4', quan: '#3a3f4c' }];
 
@@ -79,31 +84,34 @@ function dien(w, o, p, vt, seed = 0) {
 
 // ---------------------------------------------------------------- shots
 const CHO = { 1: [[0, 0]], 2: [[-.98, 0], [.98, 0]], 3: [[-1.75, 0], [0, -.5], [1.75, 0]] }, XA = { 1: 6.6, 2: 9.4, 3: 12.6 };
+const NHANH = true;
+const gocRieng = (m, cx, cy, cz, d) => m === 'cao' ? [[cx + .6, cy + d * .95, cz + d * .62], [cx, cy - .7, cz], [cx - .2, cy + d * 1.02, cz + d * .5], [cx, cy - .7, cz]] : m === 'thap' ? [[cx + d * .22, .35, cz + d * .82], [cx, cy + .55, cz], [cx + d * .12, .4, cz + d * .72], [cx, cy + .7, cz]] : m === 'xa' ? [[cx + 2.4, cy + 3.4, cz + d * 1.5], [cx, cy + 1, cz], [cx + .6, cy + 2.4, cz + d * 1.3], [cx, cy + .9, cz]] : [[cx + .25, cy + .15, cz + d * .72], [cx, cy + .1, cz], [cx + .1, cy + .12, cz + d * .6], [cx, cy + .1, cz]];
 const goc = (k, cx, cy, cz, d) => { const a = (g, r, y) => [cx + Math.sin(g) * r, y, cz + Math.cos(g) * r], n = [cx, cy, cz]; return [[a(.12, d, cy + .35), n, a(.04, d * .86, cy + .2), n], [a(-.32, d, cy + .5), n, a(-.22, d * .92, cy + .3), n], [a(.1, d, .75), [cx, cy + .12, cz], a(-.08, d * .92, .95), [cx, cy + .12, cz]], [a(.32, d, cy + .5), n, a(.22, d * .92, cy + .3), n], [a(-.28, d, cy + .3), n, a(.2, d * .96, cy + .3), n], [a(.18, d * 1.04, cy + 2), n, a(.08, d * .92, cy + 1.2), n]][k % 6]; };
-const TROI_NHAC = { buon: 'tram_lang', khoc: 'tram_lang' };
 
 export function phim(script, tuy = {}) {
   const kb = docKichBan(script), en = kb.ngon === 'en', V = {}, giong = {}, dung_ = new Set(), G = GIONG[kb.ngon];
-  Object.entries(kb.vai).forEach(([ten, ta], i) => { const q = taNguoi(ten, ta, i); V[ten] = q.o; const ds = ten === kb.keBoi && q.loai === 'trai' ? G.nam : ten === kb.keBoi && q.loai === 'gai' ? G.nu : G[q.loai]; giong[ten] = ds.find(x => !dung_.has(x)) || ds[0]; dung_.add(giong[ten]); }); if (tuy.giong_ke) giong[kb.keBoi] = tuy.giong_ke;
+  Object.entries(kb.vai).forEach(([ten, ta], i) => { const q = taNguoi(ten, ta, i); V[ten] = q.o; if (q.nv) { giong[ten] = q.nv.giong[kb.ngon]; dung_.add(giong[ten]); return; } const ds = ten === kb.keBoi && q.loai === 'trai' ? G.nam : ten === kb.keBoi && q.loai === 'gai' ? G.nu : G[q.loai]; giong[ten] = ds.find(x => !dung_.has(x)) || ds[0]; dung_.add(giong[ten]); }); if (tuy.giong_ke) giong[kb.keBoi] = tuy.giong_ke;
   let dem = 0, truoc = null, socTruoc = false; const doan = [];
   kb.doan.forEach((d, i) => {
-    let { nguoi: ng, dam, vat } = d; const doiCanh = truoc?.noi !== d.noi;
+    let { nguoi: ng, dam, vat } = d; const doiCanh = truoc?.noi !== d.noi, hu = (d.co || []).map(x => ({ ...x, loai: loaiHieuUng(x.ten) })).filter(x => x.loai || (kb.bao.push('Chưa có hiệu ứng: ' + x.ten), 0)), gachTo = hu.some(x => x.loai === 'gach' && x.co.some(y => /khổng lồ|giant|huge/.test(y)));
     if (!ng.length && !dam && !vat) ng = !doiCanh && truoc?.ng.length ? truoc.ng.map(p => ({ ...p, cu: [], noi: false, hieu: p.hieu.filter(x => x !== 'mo') })) : [{ ai: kb.keBoi, mat: 'cuoi', cu: [], hieu: [], chu: null, cam: '', noi: false }];
     ng = ng.slice(0, 3); const thu = truoc && !doiCanh ? truoc.cho : {}; ng.sort((a, b) => (thu[a.ai] ?? 9) - (thu[b.ai] ?? 9)); const ch = CHO[ng.length] || [], noiChuyen = ng.some(p => p.noi) && ng.length > 1, coNam = ng.some(p => p.cu.includes('nam')), cho = {}, ds = ng.map((p, k) => { cho[p.ai] = k; const [x, z] = ch[k]; if (p.cu.includes('nam')) return { p, x: 0, z: .7, h: 0, o: V[p.ai] }; return { p, x: coNam ? x * .75 : x, z: coNam ? -.75 : z, h: ng.length > 1 ? -Math.sign(x) * (noiChuyen ? .55 : .25) : 0, o: V[p.ai] }; });
-    const n = d.loi.split(/\s+/).length, soc = ng.some(p => p.mat === 'soc'), canh = [], dai = n / (en ? 3.2 : 4.9), thay = ds.filter(x => !x.p.cu.some(k => ['guc', 'quay', 'nam', 'roi'].includes(k))), chinh = thay.find(x => x.p.noi) || thay.find(x => x.p.ai === d.nguoi[0]?.ai) || thay[0] || null, v = ds.map(x => x.p.cu.find(k => VAN[k])).find(Boolean);
+    const n = d.loi.split(/\s+/).length, soc = ng.some(p => p.mat === 'soc'), canh = [], dai = n / (en ? 3.2 : 4.9), thay = ds.filter(x => !x.p.cu.some(k => ['guc', 'quay', 'nam', 'roi'].includes(k))), chinh = gachTo ? null : thay.find(x => x.p.noi) || thay.find(x => x.p.ai === d.nguoi[0]?.ai) || thay[0] || null, v = ds.map(x => x.p.cu.find(k => VAN[k])).find(Boolean);
     const dat_ = (gan, phan, cu) => {
-      const x = gan ? [gan] : ds, coH = Math.max(.6, ...x.map(q => (q.o.co || 1) * (q.p.hieu.includes('lon') ? 1.5 : 1))), coChu = x.some(q => q.p.chu), nam = x.some(q => q.p.cu.some(k => k === 'nam' || k === 'nga')), bay = x.some(q => q.p.hieu.includes('bay')) ? .6 : 0; let D_ = gan ? 4.7 : XA[ds.length] || 13, cy = (gan ? 2.2 : 1.95) * coH + bay + (coChu ? gan ? .42 : .3 : 0), cx = gan ? gan.x : 0; if (coChu) D_ *= 1.1; if (coH > 1.2) D_ *= 1.25; else if (coH < .85 && !gan) D_ *= .9; if (dam && !gan) { D_ = Math.max(D_, 11.5); cy = Math.max(cy, 2); } if (nam) { cy = ds.length > 1 && !gan ? 1.7 : 1.3; D_ = Math.max(D_, 9); cx = 0; }
-      const k = dem++, tua = !i && !cu; if (tua && kb.khung.length) { cy += .62; D_ *= 1.1; } let may = goc(gan && soc ? 0 : k, cx, cy, gan ? gan.z : 0, D_); if (gan && soc) may = [may[0], may[1], [cx, cy + .1, D_ * (coChu ? .86 : .74) + gan.z], may[3]];
+      const x = gan ? [gan] : ds, coH = Math.max(.6, ...x.map(q => (q.o.co || 1) * (q.p.hieu.includes('lon') ? 1.5 : 1))), coChu = x.some(q => q.p.chu), nam = x.some(q => q.p.cu.some(k => k === 'nam' || k === 'nga')), bay = x.some(q => q.p.hieu.includes('bay')) ? .6 : 0; const cg = hu.some(q => q.loai === 'gach') && !gachTo; let D_ = gan ? cg ? 6.4 : 4.7 : XA[ds.length] || 13, cy = (gan ? 2.2 : 1.95) * coH + bay + (coChu ? gan ? .42 : .3 : 0), cx = gan ? gan.x : 0; if (cg && gan) cy -= .55; if (cg && !gan) cy -= .15; if (coChu) D_ *= 1.1; if (coH > 1.2) D_ *= 1.25; else if (coH < .85 && !gan) D_ *= .9; if (dam && !gan) { D_ = Math.max(D_, 11.5); cy = Math.max(cy, 2); } if (nam) { cy = ds.length > 1 && !gan ? 1.7 : 1.3; D_ = Math.max(D_, 9); cx = 0; }
+      if (gachTo && !gan) { D_ = Math.max(D_, 13.5); cy = Math.max(cy, 3.1); }
+      const k = dem++, tua = !i && !cu; if (tua && kb.khung.length) { cy += .62; D_ *= 1.1; } let may = d.may && !(d.may === 'can' && !gan) ? gocRieng(d.may, cx, cy, gan ? gan.z : 0, D_) : goc(gan && soc ? 0 : k, cx, cy, gan ? gan.z : 0, D_); if (gan && soc) may = [may[0], may[1], [cx, cy + .1, D_ * (coChu ? .86 : .74) + gan.z], may[3]];
       const troi_ = d.noi.troi === 'dem' && noi(d.noi.ten, { en, dem: true, bien: d.noi.bien }).trong ? 'demnha' : d.noi.troi, am = [], amb = d.noi.roi === 'mua' ? 'mua' : null;
       if (!cu) { if (!i) am.push([0, 'vut', 1]); else if (doiCanh) am.push([0, 'vut_nhe', 1]); if (soc && !socTruoc) am.push([.05, 'dau', .8]); if (ds.some(q => q.p.cu.includes('vao'))) am.push([.1, 'buoc', 1], [.45, 'buoc', 1]); if (ds.some(q => q.p.cu.includes('nhay') || q.p.hieu.includes('sang'))) am.push([.1, 'ting', .8]); if (ds.some(q => q.p.hieu.includes('mo') || q.p.hieu.includes('nho'))) am.push([.1, 'vut_nhe', 1.2]); if (ds.some(q => q.p.cu.includes('nga'))) am.push([.32, 'dau', 1]); if ([...ds.map(q => q.p), dam].some(p => p?.chu)) am.push([.12, 'bup', .8]); }
       if (v && v !== 'roi') for (let t = .1, q = 0; q < 7; q++, t += v === 'chay' ? .22 : .37) am.push([t, 'buoc', .8]);
-      canh.push({ phan, tam: [cx, 0, -1], rong: dam || D_ > 11 ? 13 : 8.5, fov: 40, troi: troi_, may, amb: amb || (d.noi.troi === 'dem' ? 'dem' : noi(d.noi.ten, { en, dem: false, bien: d.noi.bien }).amb), am, noiBoi: true, tieuDe: !i && kb.khung.length ? kb.khung.map((s, q) => [s.toUpperCase(), q ? '#ffd23f' : '#ffffff']) : undefined,
-        rung: gan && soc ? t => .035 * Math.exp(-t * 7) : undefined, dung: w => dungCanh(w, d, ds, dam, { v, cx, cz: gan ? gan.z : 0, en }) });
+      canh.push({ phan, tam: [cx, 0, -1], rong: dam || D_ > 11 ? 13 : 8.5, fov: d.may === 'thap' || d.may === 'xa' ? 50 : 40, quet: !cu && i && doiCanh ? 1 : 0, troi: troi_, may, amb: amb || (d.noi.troi === 'dem' ? 'dem' : noi(d.noi.ten, { en, dem: false, bien: d.noi.bien }).amb), am, noiBoi: true, tieuDe: !i && kb.khung.length ? kb.khung.map((s, q) => [s.toUpperCase(), q ? '#ffd23f' : '#ffffff']) : undefined,
+        rung: gan && soc ? t => .035 * Math.exp(-t * 7) : undefined, dung: w => dungCanh(w, d, ds, dam, { v, cx, cz: gan ? gan.z : 0, en, hu, gan, chinh, lui: cu ? dai * .5 : 0 }) });
+      if (!cu) hu.filter(x => x.loai === 'gach').forEach((x, q) => { if (x.co.some(y => /sẵn|already|lying/.test(y))) return; const r = x.co.some(y => /rỗng|hollow/.test(y)), t = .28 + q * .3; am.push(/đống|pile/.test(x.ten) ? [.4, 'dau', 1] : [t + (r ? .9 : /khổng lồ|giant|huge/.test(x.co.join()) ? .83 : .51), r ? 'bup' : 'dau', r ? 1 : 1.1]); }); if (!cu && hu.some(x => x.loai === 'phun')) am.push([0, 'nuoc', 1.6]);
     };
     if (vat) canh.push(hinhVat(vat, i, kb));
     if (ds.length || dam) {
       const dong = v || dam || vat; if (vat) { if (dai > 2.6) dat_(null, 1.1, 1); }
-      else if (dai > 5.2 && !dong) { dat_(null, 1.1); dat_(chinh, 1, 1); dat_(thay.find(x => x !== chinh) || null, 1, 1); } else if (dai > 3 || (soc && ds.length > 1)) { if (dam && ds.length) { dat_(null, 1); dat_(v ? null : chinh, 1, 1); } else if (v) { dat_(null, 1); dat_(null, 1, 1); } else { const dau = i % 3 === 1 && !doiCanh; dat_(dau ? chinh : null, 1); dat_(dau ? null : chinh, 1, 1); } } else dat_(ds.length === 1 && !dam && !doiCanh && i % 2 && !v ? chinh : null, 1);
+      else if (dai > 4.4 && !dong) { dat_(null, 1.1); dat_(chinh, 1, 1); dat_(gachTo ? null : thay.find(x => x !== chinh) || null, 1, 1); } else if (dai > (NHANH ? 2.3 : 3) || (soc && ds.length > 1)) { if (dam && ds.length) { dat_(null, 1); dat_(v ? null : chinh, 1, 1); } else if (v) { dat_(null, 1); dat_(null, 1, 1); } else { const dau = i % 3 === 1 && !doiCanh; dat_(dau ? chinh : null, 1); dat_(dau ? null : chinh, 1, 1); } } else dat_(ds.length === 1 && !gachTo && !dam && !doiCanh && i % 2 && !v ? chinh : null, 1);
     }
     doan.push({ loi: d.loi, ai: d.ai || kb.keBoi, nghi: d.ket ? .35 : /…|\.\.\.$/.test(d.loi) ? .4 : .08, canh }); truoc = { noi: d.noi, ng, cho }; socTruoc = soc;
   });
@@ -111,11 +119,11 @@ export function phim(script, tuy = {}) {
   return { ten: kb.ten || (en ? 'Untitled' : 'Chưa đặt tên'), ngon: kb.ngon, nhac, duoi: .7, giong, doan, bao: kb.bao, bai: kb.bai };
 }
 
-function dungCanh(w, d, ds, dam, { v, cx, cz, en }) {
+function dungCanh(w, d, ds, dam, { v, cx, cz, en, hu = [], gan, chinh, lui }) {
   const n = noi(d.noi.ten, { en, dem: d.noi.troi === 'dem', bien: d.noi.bien }); w.them(n.vat); const f = ds.map((x, i) => dien(w, x.o, x.p, x, i + 1)), roi = d.noi.roi && !n.trong ? troiRoi(w, d.noi.roi) : null;
   if (dam) { const mot = !ds.length, cho = mot ? [[-2.3, 0], [0, .3], [2.3, 0], [-1.3, -1.9], [1.3, -1.9], [-3.4, -2.2], [3.4, -2.2], [0, -3.4]] : [[-2.6, -2.1], [2.6, -2.1], [-1.2, -3.1], [1.3, -3.1], [-3.7, -3.4], [3.7, -3.4], [0, -4.4], [-2.3, -5]]; cho.slice(0, n.trong ? 6 : 8).forEach(([x, z], i) => { if (n.trong && z < -2.4) z = -1.7 - i * .1; f.push(dien(w, DAN[(i * 3 + 1) % 8], { ...dam, cu: dam.cu.filter(k => k !== 'vao'), noi: false }, { x, z, h: mot ? -x * .06 : -x * .12 }, i * 3 + 7)); }); }
-  const van = v ? VAN[v] : 0, g0 = cam_ => cam_;
-  return s => { f.forEach(q => q(s)); roi?.(s.gio); if (van && v !== 'roi') { const z = van * s.t + (van > 0 ? -van * s.D * .45 : 0); w.cam.position.z += z; w.cam.updateMatrixWorld(); } g0(0); };
+  const cho = gan || chinh || ds[0], hieu = hu.length ? datHieuUng(w, hu, { x: cho?.x || 0, z: cho?.z || 0, lui, gan: !!gan, soNguoi: ds.length }) : null, van = v ? VAN[v] : 0, g0 = cam_ => cam_;
+  return s => { f.forEach(q => q(s)); roi?.(s.gio); hieu?.(s); if (van && v !== 'roi') { const z = van * s.t + (van > 0 ? -van * s.D * .45 : 0); w.cam.position.z += z; w.cam.updateMatrixWorld(); } g0(0); };
 }
 function hinhVat(vat, i, kb) {
   return { phan: 1, tam: [0, 1, 0], rong: 6, fov: 38, troi: 'ngay', amb: 'im', may: [[.5, 2.5, 8.4], [0, 2.2, 0], [0, 2.4, 7], [0, 2.2, 0]], am: [[0, 'vut_nhe', 1], [.12, 'ting', .9]], tieuDe: !i && kb.khung.length ? kb.khung.map((s, q) => [s.toUpperCase(), q ? '#ffd23f' : '#ffffff']) : undefined, dung: w => {

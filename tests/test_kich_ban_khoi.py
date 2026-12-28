@@ -54,3 +54,16 @@ END: Four.''', tmp_path)
 def test_words_do_not_match_inside_other_words(tmp_path):
     p = doc('TÊN: x\nVAI: Tôi = x\nKỂ: a | Tôi (bày trò, công bằng, ôm đầu)', tmp_path)['doan'][0]['nguoi'][0]
     assert p['hieu'] == [] and 'omdau' in p['cu']
+
+
+def test_effects_and_camera(tmp_path):
+    d = doc('TÊN: x\nVAI: Tôi = Tôm\nKỂ: a | Tôi (cười); CÓ: gạch ("CON CHO MẸ", rỗng, to); CÓ: nước dâng (đầu gối); MÁY: trên cao\nSAY: b | WITH: smoke (yellow); CAMERA: low angle', tmp_path)['doan']
+    assert d[0]['co'] == [{'ten': 'gạch', 'chu': ['CON CHO MẸ'], 'co': ['rỗng', 'to']}, {'ten': 'nước dâng', 'chu': [], 'co': ['đầu gối']}] and d[0]['may'] == 'cao' and [p['ai'] for p in d[0]['nguoi']] == ['Tôi']
+    assert d[1]['co'][0]['co'] == ['yellow'] and d[1]['may'] == 'thap'
+
+
+def test_the_lead_is_recognised_by_name(tmp_path):
+    shutil.copy(os.path.join(GOC, 'nhan_vat.js'), tmp_path / 'nv.mjs')
+    (tmp_path / 'c.mjs').write_text("import{timNhanVat as t}from'./nv.mjs';console.log(JSON.stringify([t('Tôi','Tôm, áo mưa vàng')?.vi,t('I','Tom, yellow raincoat')?.en,t('Tôi','cậu bé tóc rối'),t('Mẹ','mẹ, bán tôm')]))", encoding='utf-8')
+    r = subprocess.run(['node', str(tmp_path / 'c.mjs')], capture_output=True, encoding='utf-8', timeout=30)
+    assert json.loads(r.stdout) == ['Tôm', 'Tom', None, None], r.stderr
