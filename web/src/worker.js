@@ -1,4 +1,4 @@
-// HD Vẽ Tay – Du Học Hải Dương.
+// Xưởng video: trang web nhận kịch bản và chuyển lệnh cho máy dựng.
 // Trang web chỉ nhận kịch bản và chuyển lệnh; video được dựng trên GitHub Actions và lưu ở mục Releases.
 import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
@@ -6,10 +6,11 @@ import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
 import AM_PAGE from './anime.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
+import TH from './thuong_hieu.js';          // tên, kênh, hotline của bạn
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
 const WF = 'render.yml';
-const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du học)
+const KC_WF = 'ke-chuyen.yml';        // phim người que 
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
@@ -30,14 +31,14 @@ function cookieVal(req, name) {
   return m ? m[1] : null;
 }
 async function authed(req, env) {
-  return !!env.APP_PASSWORD && cookieVal(req, 'hdvt') === await sha256(env.APP_PASSWORD + '|hdvetay');
+  return !!env.APP_PASSWORD && cookieVal(req, 'xuong') === await sha256(env.APP_PASSWORD + '|xuongvideo');
 }
 
 function gh(env, path, opt = {}) {
   return fetch(`https://api.github.com/repos/${env.REPO}${path}`, {
     ...opt,
     headers: {
-      authorization: `Bearer ${env.GH_TOKEN}`, 'user-agent': 'hdvetay', 'x-github-api-version': '2022-11-28',
+      authorization: `Bearer ${env.GH_TOKEN}`, 'user-agent': 'xuong-video', 'x-github-api-version': '2022-11-28',
       accept: 'application/vnd.github+json', ...(opt.headers || {}),
     },
   });
@@ -205,7 +206,7 @@ const PH_MOTIONS = ['nhẹ nhàng', 'gật đầu', 'lắc đầu', 'nghiêng đ
 const PH_SCENES = ['Sân bay B7', 'Sân nhà', 'Phòng khách', 'Bếp nhà', 'Phòng ngủ', 'Băng chuyền hành lý', 'Máy bay', 'Đại học', 'Lớp học',
   'Thư viện', 'Ký túc xá', 'Văn phòng du học', 'Căng tin', 'Chợ đêm', 'Nhà hàng', 'Bếp nhà hàng', 'Cửa hàng tiện lợi', 'Tàu điện',
   'Đường phố', 'Bệnh viện', 'Ngân hàng', 'Công viên', 'Đón taxi', 'Lễ tốt nghiệp', 'Chợ Tết'];
-const PH_BRAND = 'BÙI VĂN BẮC / CHUYỆN DU HỌC';
+const PH_BRAND = TH.kenh.toUpperCase().replace(/\s*·\s*/g, ' / ');
 const PH_USER = 'phim_hay/nhan_vat';
 function phRaw(env, path) {
   return fetch(`https://raw.githubusercontent.com/kenhgt247/Phim-hay/${env.PH_REF || 'main'}/phim3/${path}`, { cf: { cacheTtl: 300 } });
@@ -281,7 +282,8 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   return new Response(src.body, { status: src.status === 206 ? 206 : 200, headers: h });
 }
 
-const trang = h => new Response(h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + '</body></html>'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+const HIEU = Object.fromEntries(Object.entries(TH).map(([k, v]) => [k.toUpperCase(), String(v).replace(/["'`<>\\$]/g, '')]));   // các chỗ %%TEN%%, %%KENH%%... trong trang
+const trang = h => new Response(h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + '</body></html>').replace(/%%([A-Z]+)%%/g, (m, k) => HIEU[k] ?? m), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -311,7 +313,7 @@ export default {
     }
     if (p === '/manifest.webmanifest') {
       return new Response(JSON.stringify({
-        name: 'HD Vẽ Tay – Du Học Hải Dương', short_name: 'Vẽ Tay', start_url: '/', scope: '/', display: 'standalone',
+        name: `Xưởng video – ${TH.ten}`, short_name: TH.ten, start_url: '/', scope: '/', display: 'standalone',
         background_color: '#f7f3e9', theme_color: '#2046aa', lang: 'vi',
         icons: [{ src: '/icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
       }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
@@ -319,8 +321,8 @@ export default {
     if (p === '/api/login' && req.method === 'POST') {
       const { pw } = await req.json().catch(() => ({}));
       if (!env.APP_PASSWORD || pw !== env.APP_PASSWORD) return err('Sai mật khẩu', 401);
-      const v = await sha256(env.APP_PASSWORD + '|hdvetay');
-      return json({ ok: true }, 200, { 'set-cookie': `hdvt=${v}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
+      const v = await sha256(env.APP_PASSWORD + '|xuongvideo');
+      return json({ ok: true }, 200, { 'set-cookie': `xuong=${v}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
     }
     if (!await authed(req, env)) {
       if (p.startsWith('/api/') || p.startsWith('/img/')) return err('Cần đăng nhập', 401);
@@ -693,27 +695,8 @@ export default {
         return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'private, max-age=604800' } });
       }
       if (p === '/api/giong' && req.method === 'GET') {
-        const [rels, dir] = await Promise.all([ghJson(env, '/releases?per_page=100'), ghJson(env, '/contents/engine/assets/giong')]);
-        let voices = [];
-        for (const r of rels || []) {
-          let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
-          if (Array.isArray(info.voices) && info.voices.length) { voices = info.voices; break; }
-        }
-        const clones = (dir || []).map(f => f.name).filter(n => /\.(wav|mp3|m4a|aac|ogg|webm|mp4)$/i.test(n));
-        return json({ voices, clones });
-      }
-      if (p === '/api/giong' && req.method === 'POST') {
-        const { name, b64, ext } = await req.json();
-        const safe = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
-          .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
-        const e = String(ext || 'm4a').toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (!safe || !b64) return err('Thiếu tên hoặc file ghi âm.');
-        if (b64.length > 6_000_000) return err('File quá lớn, hãy ghi âm 10–15 giây thôi.');
-        const path = `engine/assets/giong/${safe}.${e}`;
-        const old = await ghJson(env, `/contents/${path}`);
-        const r = await gh(env, `/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Giọng mẫu: ' + safe, content: b64, sha: old && old.sha }) });
-        if (!r.ok) return err('Không lưu được giọng: ' + r.status, 500);
-        return json({ ok: true, file: `${safe}.${e}` });
+        const r = await rawFile(env, 'engine/giong_capcut.json');
+        return json({ voices: r.ok ? (await r.json()).map(g => `${g.ten} - ${g.mo_ta}`) : [] });
       }
       if (p === '/api/viet' && req.method === 'POST') {
         if (!env.CLAUDE_KEY) return err('Chưa có khoá Claude API (CLAUDE_KEY). Tạm thời anh nhắn chủ đề cho Claude trong khung chat, hoặc dùng nút "Chép câu lệnh" với ChatGPT/Gemini.', 400);

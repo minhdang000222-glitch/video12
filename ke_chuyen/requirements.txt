@@ -1,4 +1,5 @@
 numpy
 scipy
 playwright
-faster-whisper
+requests
+imageio-ffmpeg

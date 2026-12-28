@@ -1,0 +1,4 @@
+-r ../requirements.txt
+-r ../ke_chuyen/requirements.txt
+qrcode
+pytest

@@ -17,7 +17,7 @@ Có TOPIK cấp bốn, sắp không cần chứng minh tài chính khi xin visa 
 Một: người có TOPIK cấp bốn được miễn chứng minh tài chính khi xin visa du học.
 
 Bạn có TOPIK cấp mấy? | Comment hoặc inbox nhé! @logo
-Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox Du Học Hải Dương để được tư vấn lộ trình.
+Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc nhắn tin cho mình nhé.
 ```
 
 - Dòng đầu của Ô: chữ viết lên bảng, `chữ to | chữ nhỏ`. Chữ to tối đa khoảng 18 ký tự.
@@ -29,13 +29,13 @@ Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox Du Học Hải Dư
 
 **Nội dung chuẩn quyết định video đẹp.** Trên trang web có nút "Chép câu lệnh" để nhờ ChatGPT / Gemini viết kịch bản đúng định dạng, chỉ dùng thông tin chính thức và có ghi nguồn.
 
-## Kể chuyện – phim người que (kênh Bùi Văn Bắc · Chuyện du học)
+## Kể chuyện – phim người que
 
 Trang riêng: `/ke-chuyen`. Dán kịch bản, xem trước ngay trên máy, bấm **Tạo video có giọng đọc**.
 
 ```
 ke_chuyen/may_dien.js    máy diễn: đọc kịch bản, nhân vật, hành động, bối cảnh, máy quay (dùng chung cho xem trước và dựng phim)
-ke_chuyen/dung_phim.py   giọng VieNeu từng vai (đọc vài lượt, Whisper chọn lượt rõ nhất), tiếng động, xuất video
+ke_chuyen/dung_phim.py   giọng CapCut từng vai, tiếng động, xuất video
 ke_chuyen/nen/           hình bối cảnh (lấy từ kho Phim-hay)
 ke_chuyen/MAU_HU_RUOC.txt         kịch bản mẫu trên trang và trong câu lệnh ChatGPT (công thức 30% hài, 30% kiến thức, 40% tình người)
 ke_chuyen/MAU_CA_XOM.txt          kịch bản mẫu kiểu nét que (mặc định), có khung giải thích và mảng miếng
@@ -72,7 +72,7 @@ Cảnh ẩn dụ (`ADU` trong `may_dien.js`): `ĐÁ RƠI` + `HẤT ĐÁ`, `LỊC
 
 ## Phim Hay – phim hoạt hình 2D (trang `/phim-hay`)
 
-Dán kịch bản kiểu `Mẹ (cười): Con ăn cơm chưa?`, chọn giọng VieNeu miền Bắc cho từng vai, bấm **Dựng phim**. Máy dựng của GitHub chạy khoảng 3–10 phút rồi trả MP4 dọc, ngang hoặc cả hai.
+Dán kịch bản kiểu `Mẹ (cười): Con ăn cơm chưa?`, chọn giọng CapCut cho từng vai, bấm **Dựng phim**. Máy dựng của GitHub chạy khoảng 3–10 phút rồi trả MP4 dọc, ngang hoặc cả hai.
 
 - Máy dựng nằm ở kho `kenhgt247/Phim-hay` (thư mục `phim3`), nhánh ghi ở `PH_REF` trong `web/wrangler.toml`.
 - `.github/workflows/phim-hay.yml` tải kho Phim-hay, dựng bằng `phim3/chay_web.py`, đưa video lên Releases với nhãn `ph-<mã>`.

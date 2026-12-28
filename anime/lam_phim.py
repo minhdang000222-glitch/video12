@@ -6,14 +6,17 @@ python anime/lam_phim.py --ghep tam out            ghép hình + tiếng -> out/
 FAKE_TTS=1: thử nhanh không cần giọng."""
 import base64, glob, json, os, re, subprocess, sys, threading, time, traceback, unicodedata
 import numpy as np
-O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
+O = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(O, '..', 'ke_chuyen'), os.path.join(O, '..', 'engine')]
+from may_tinh import ffmpeg_exe, utf8
 from playwright.sync_api import sync_playwright
-FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = 24; KHUC = float(os.environ.get('GIAY_KHUC', '6'))
+FF = ffmpeg_exe(); utf8(); FPS = 24; KHUC = float(os.environ.get('GIAY_KHUC', '6'))
 log = lambda *a: print(*a, flush=True)
 def mo(p):
     a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
     if os.environ.get('BO_VE') == 'egl': a += ['--use-angle=gl-egl', '--disable-accelerated-2d-canvas']; mt['LIBGL_ALWAYS_SOFTWARE'] = '1'
     elif mesa: a += ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--disable-accelerated-2d-canvas']; mt.update(VK_ICD_FILENAMES=mesa[0], VK_DRIVER_FILES=mesa[0])   # Mesa vẽ nhanh hơn SwiftShader 20 đến 50 lần
+    elif os.name == 'nt' and os.environ.get('BO_VE') == 'd3d11': a += ['--use-angle=d3d11']
+    elif os.name == 'nt' and os.environ.get('BO_VE') != 'phan_mem': a += ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface']   # Windows: card đồ họa qua Vulkan, mở máy 5 giây thay vì 65 giây của D3D
     else: a += ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
     try: b = p.chromium.launch(args=a, env=mt)
     except Exception: b = p.chromium.launch(args=a, env=mt, channel='chrome')
@@ -55,7 +58,17 @@ def phan(tam, k):
             f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.93)", i / FPS).split(',')[1])); nhip[:] = [time.time(), 45]
             if (i - a) % 24 == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
         nhip[:] = [time.time(), 150]; f.stdin.close(); assert f.wait() == 0 and not loi, loi
-    os.rename(ra + '.t.mp4', ra)
+    os.replace(ra + '.t.mp4', ra)
+def moi_khuc(tam, n):
+    """Vẽ mọi khúc trên một máy, vài khúc cùng lúc. Khúc nào hỏng hay bị treo thì vẽ lại, lượt cuối dùng bộ vẽ phần mềm."""
+    from concurrent.futures import ThreadPoolExecutor
+    for f in glob.glob(f'{tam}/hinh_*.mp4'): os.remove(f)
+    def mot(k):
+        for bo in ('', 'd3d11' if os.name == 'nt' else '', 'phan_mem'):
+            if subprocess.run([sys.executable, '-u', os.path.abspath(__file__), '--phan', tam, str(k)], env={**os.environ, **({'BO_VE': bo} if bo else {})}).returncode == 0: return
+            log(f'khúc {k}: vẽ lại')
+        raise RuntimeError(f'Khúc hình {k + 1} vẽ ba lần đều hỏng.')
+    with ThreadPoolExecutor(int(os.environ.get('SO_MAY', '3'))) as p: list(p.map(mot, range(n)))
 def ghep(tam, out):
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); os.makedirs(out, exist_ok=True); n = len(d['moc']) - 1; thieu = [k for k in range(n) if not os.path.exists(f'{tam}/hinh_{k:03d}.mp4')]
     if thieu: raise RuntimeError(f'Thiếu {len(thieu)} khúc hình, hãy bấm dựng lại.')
@@ -84,7 +97,7 @@ if __name__ == '__main__':
         if A[0] == '--giong': giong(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
         if A[0] == '--ghep': ghi(A[2], ghep(A[1], A[2])); sys.exit()
         job = json.load(open(A[0], encoding='utf-8')) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8').read(), 'che': A[2] if len(A) > 2 else ''}; out = A[1]; tam = f'{out}/_tam'
-        for k in range(giong(job, tam)): phan(tam, k)
+        moi_khuc(tam, giong(job, tam))
         ghi(out, ghep(tam, out))
     except Exception as e:
         ghi(A[2] if A[0].startswith('--') else A[1], loi_(e)); sys.exit(1)

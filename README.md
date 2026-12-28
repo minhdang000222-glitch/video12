@@ -2,11 +2,9 @@
 
 Phần mềm chạy trên trình duyệt, biến **một kịch bản chữ** thành **video hoàn chỉnh**: có hình, nhân vật diễn, giọng đọc tiếng Việt, phụ đề, nhạc nền và ảnh bìa. Dùng được trên điện thoại và máy tính.
 
-Trang này dành cho người muốn **tự dựng một bản cho mình**, hoặc muốn **hiểu cách làm ra một phần mềm như vậy**.
-
 ![Bốn ảnh bìa do phần mềm tự làm từ kịch bản chữ](docs/anh/phim_anime.jpg)
 
-**Đi nhanh tới:** [Làm được gì](#làm-được-gì) · [Chạy như thế nào](#phần-mềm-chạy-như-thế-nào) · [Tự cài một bản](#tự-cài-một-bản-cho-mình) · [Cách dùng](#cách-dùng) · [Thử trên máy tính](#thử-trên-máy-tính-không-cần-cài-web) · [Sửa và thêm](#sửa-và-thêm-nhân-vật-cảnh-cử-chỉ) · [Tự làm phần mềm tương tự](#tự-làm-một-phần-mềm-tương-tự) · [Lỗi hay gặp](#lỗi-hay-gặp)
+**Đi nhanh tới:** [Làm được gì](#làm-được-gì) · [Chạy trên Windows](#chạy-trên-máy-tính-windows) · [Cách dùng](#cách-dùng) · [Đưa lên mạng](#đưa-lên-mạng-không-bắt-buộc) · [Đổi thương hiệu](#đổi-thương-hiệu) · [Sửa và thêm](#sửa-và-thêm-nhân-vật-cảnh-cử-chỉ) · [Lỗi hay gặp](#lỗi-hay-gặp)
 
 ## Làm được gì
 
@@ -16,7 +14,8 @@ Trang này dành cho người muốn **tự dựng một bản cho mình**, ho�
 | **Kịch tính** | Phim ngắn nhiều tập kiểu tổng tài, trọng sinh | `tong_tai/` |
 | **Kể chuyện** | Phim người que, phim nền tranh | `ke_chuyen/` |
 | **Vẽ tay** | Bàn tay vẽ từng nét lên bảng, hợp video kiến thức | `engine/` |
-| **Phim hay** | Phim hoạt hình 2D nền tranh | kho riêng [Phim-hay](https://github.com/kenhgt247/Phim-hay) |
+| **Phim hay** | Phim hoạt hình 2D nền tranh | kho riêng, tải về `.phim_hay/` |
+| Chưa có trang, chạy bằng lệnh | Phim khối 3D: người khối, phố 3D, chữ to hai từ một | `khoi/` |
 
 ![Trang Anime trên máy tính: ba bước nằm cạnh nhau](docs/anh/trang_web.jpg)
 
@@ -26,81 +25,55 @@ Trang này dành cho người muốn **tự dựng một bản cho mình**, ho�
 flowchart LR
   A[Bạn dán kịch bản<br>trên trang web] --> B[Cloudflare Worker<br>giữ mật khẩu, nhận lệnh]
   B --> C[GitHub Actions<br>máy dựng]
-  C --> D[VieNeu-TTS đọc lời<br>Whisper nghe lại]
+  C --> D[Giọng CapCut đọc lời]
   D --> E[Trình duyệt ẩn<br>vẽ từng khung hình]
   E --> F[ffmpeg ghép<br>hình và tiếng]
   F --> G[GitHub Releases<br>cất video]
   G --> A
 ```
 
-Không cần thuê máy chủ. Ba dịch vụ chia nhau việc:
+Có hai cách chạy: ngay trên máy tính Windows (xem [mục này](#chạy-trên-máy-tính-windows)), hoặc trên mạng như hình trên. Trên mạng không cần thuê máy chủ, ba dịch vụ chia nhau việc:
 
 - **Cloudflare Workers** chạy trang web. Trang không tự dựng phim, chỉ nhận kịch bản rồi gọi máy dựng.
 - **GitHub Actions** là máy dựng: mỗi lần bấm "Dựng phim", GitHub mở một máy tạm, làm xong thì tắt.
 - **GitHub Releases** là nơi cất video. Trang web lấy video từ đó cho bạn xem và tải.
 
-## Tự cài một bản cho mình
+## Chạy trên máy tính Windows
 
-Mất khoảng 30 phút. Không cần cài gì lên máy tính, mọi thao tác làm trên trình duyệt.
+Cả năm trang chạy ngay trên máy, không cần GitHub, Cloudflare hay mật khẩu. Máy có card đồ họa dựng phim 1 phút trong khoảng 1 đến 2 phút.
 
-**Cần có:** một tài khoản [GitHub](https://github.com/signup) và một tài khoản [Cloudflare](https://dash.cloudflare.com/sign-up). Gói miễn phí của cả hai là đủ để bắt đầu.
+**Cần có:** Windows 10/11, [Node.js 24](https://nodejs.org), [Python 3.11](https://www.python.org) và Google Chrome. Thêm [Git](https://git-scm.com) nếu dùng trang Phim hay. `ffmpeg` được cài kèm. Phải có mạng để lấy giọng đọc CapCut.
 
-> [!WARNING]
-> Kho nên để **công khai (Public)**, vì GitHub cho kho công khai dùng máy dựng miễn phí. Đổi lại, **ai cũng xem được mã, kịch bản và video** trong kho. Đừng đưa vào thông tin riêng tư, giọng nói của người khác, hay mật khẩu.
+1. Bấm đúp **`start.bat`**. Lần đầu máy tự cài thư viện và tải kho hình Phim hay, mất vài phút.
+2. Trình duyệt mở `http://127.0.0.1:4320/anime`. Dán kịch bản rồi bấm dựng.
+3. Phim nằm trong `.du_lieu/phim/`. Nhật ký từng lần dựng nằm trong `.du_lieu/viec/`.
 
-### Bước 1. Chép kho về tài khoản của bạn
+Đóng cửa sổ đen là tắt. Các phim dựng lần lượt, mỗi lúc một phim. Danh sách trên trang chỉ hiện phim trong hai ngày gần nhất, phim cũ hơn vẫn còn trong thư mục.
 
-1. Bấm **Fork** ở góc trên trang này, rồi **Create fork**.
-2. Mở kho vừa chép, vào tab **Actions**, bấm nút xanh đồng ý cho chạy.
+Muốn đổi cổng, dùng nút "Claude viết kịch bản" hoặc lấy lời từ link video: chép `.env.example` thành `.env` rồi điền vào. Phần "máy tự vẽ" món đồ lạ ở trang Anime cần Workers AI của Cloudflare nên không chạy trên máy.
 
-### Bước 2. Sửa hai chỗ đang ghi tài khoản cũ
+### Giọng đọc
 
-Mở từng tệp trên GitHub, bấm hình cây bút để sửa, xong bấm **Commit changes**.
+Giọng lấy từ CapCut, không cần khóa. Danh sách nằm ở `engine/giong_capcut.json`; các tên có chữ "trầm", "cao", "trẻ", "già" là giọng gốc được chỉnh cao độ. Trong kịch bản, chọn giọng cho vai bằng chữ `giọng`:
 
-| Tệp | Dòng cần sửa | Sửa thành |
-|---|---|---|
-| `web/wrangler.toml` | `REPO = "kenhgt247/video"` | `REPO = "tên-bạn/tên-kho"` |
-| `.github/workflows/deploy-web.yml` | `CLOUDFLARE_ACCOUNT_ID: ...` | Mã tài khoản Cloudflare của bạn |
+```text
+VAI: Nam = du học sinh nam, giọng Minh Quân; Bà = bà cụ, giọng Thu Hương già
+```
 
-Mã tài khoản (Account ID) nằm trong trang quản lý Cloudflare, mục **Workers & Pages**. Mở mục này ít nhất một lần để Cloudflare tạo cho bạn địa chỉ `workers.dev`. Trong `web/wrangler.toml` bạn cũng có thể đổi `name`, tên này sẽ thành địa chỉ trang web.
+Kịch bản cũ ghi tên giọng VieNeu vẫn dựng được, máy tự đổi sang giọng CapCut gần nhất. Đây là đường gọi không chính thức của CapCut nên có thể ngừng chạy khi họ thay đổi; khi đó sửa ở `engine/capcut_tts.py`. Câu đã đọc được cất trong `.du_lieu/giong/`, dựng lại không phải đọc lại.
 
-Lưu xong, tab Actions có thể báo đỏ ở **Dang trang web**. Không sao, vì chưa có chìa khóa. Làm tiếp hai bước dưới là hết.
+### Chạy từng máy dựng và chạy kiểm tra
 
-### Bước 3. Lấy hai chìa khóa
+```bash
+.venv/Scripts/python anime/lam_phim.py anime/mau/chiec_o.txt ra_thu   # Anime
+.venv/Scripts/python tong_tai/lam_phim.py job.json ra_thu             # Kịch tính
+.venv/Scripts/python ke_chuyen/dung_phim.py job.json ra_thu           # Kể chuyện
+.venv/Scripts/python engine/lam_video.py job.json ra_thu              # Vẽ tay
+.venv/Scripts/python khoi/lam_phim.py di_lui ra_thu                    # Phim khối 3D
+.venv/Scripts/python -m pytest tests                                  # kiểm tra
+```
 
-1. **Của GitHub:** ảnh đại diện → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**. Chọn **chỉ kho vừa chép**, cho hai quyền **Actions** và **Contents** ở mức **Read and write**.
-2. **Của Cloudflare:** **My Profile** → **API Tokens** → **Create Token** → mẫu **Edit Cloudflare Workers**.
-
-Chìa khóa chỉ hiện một lần, hãy chép ngay. Chìa khóa GitHub có hạn dùng, hết hạn thì tạo cái mới và thay vào Bước 4.
-
-### Bước 4. Cất chìa khóa vào kho
-
-Trong kho của bạn: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Thêm từng cái:
-
-| Tên | Giá trị | Bắt buộc |
-|---|---|---|
-| `GH_PAT` | Chìa khóa GitHub | Có |
-| `CF_API_TOKEN` | Chìa khóa Cloudflare | Có |
-| `APP_PASSWORD` | Mật khẩu vào trang web, bạn tự đặt, nên dài và khó đoán | Có |
-| `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản" ở trang Vẽ tay. Tính tiền theo lượt | Không |
-| `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
-
-Không viết chìa khóa vào bất kỳ tệp nào trong kho.
-
-### Bước 5. Đăng trang web
-
-Tab **Actions** → **Dang trang web** → **Run workflow**. Khi có dấu tích xanh, bấm vào lần chạy đó, mở mục **Dang web** để thấy địa chỉ, dạng `https://hdvetay.<tên-của-bạn>.workers.dev`.
-
-Mở địa chỉ, nhập mật khẩu là dùng được. Từ đó, mỗi lần bạn sửa thư mục `web/` ở nhánh `main`, trang tự cập nhật.
-
-### Bước 6. Thay thương hiệu
-
-Bản này đang mang tên Du Học Hải Dương và Bùi Văn Bắc. Trước khi đăng video của bạn, hãy thay:
-
-- **Logo:** `engine/assets/logo.png`
-- **Bàn tay cầm bút có chữ:** `engine/assets/hand.png` và `hand_to.png`
-- **Số điện thoại mặc định:** dòng `DEFAULT_PHONE` trong `engine/lam_video.py`, và các chỗ có `Hotline/Zalo` trong `web/src/page.html`
-- **Tên kênh:** dòng `PH_BRAND` trong `web/src/worker.js`; tìm chữ `Bùi Văn Bắc` trong `web/src/ke_chuyen.html` và `ke_chuyen/may_dien.js`
+`job.json` có dạng `{"id": "thu", "script": "nội dung kịch bản"}`. Đặt `FAKE_TTS=1` để dùng tiếng bíp thay giọng đọc. Đặt `BO_VE=d3d11` hoặc `BO_VE=phan_mem` nếu card đồ họa không vẽ được bằng Vulkan.
 
 ## Cách dùng
 
@@ -127,35 +100,35 @@ Trang **Anime** còn nhận cả truyện viết thường, không cần định
 
 Kịch bản mẫu nằm ở `anime/mau/`, `tong_tai/phim/`, `ke_chuyen/MAU_*.txt` và `KICH_BAN_MAU.txt`. Cách viết kỹ hơn cho trang Vẽ tay và Kể chuyện: [docs/CHI_TIET_KICH_BAN.md](docs/CHI_TIET_KICH_BAN.md).
 
-## Thử trên máy tính, không cần cài web
+## Đưa lên mạng (không bắt buộc)
 
-Dành cho người muốn sửa máy dựng. Cần Python 3.12, `ffmpeg` và Google Chrome.
+> [!NOTE]
+> Cách này chưa chạy thử lại sau khi đổi sang giọng CapCut, và trang Phim hay ở đây vẫn dùng giọng VieNeu. Bản đã chạy thử là [bản trên máy tính](#chạy-trên-máy-tính-windows).
 
-```bash
-git clone https://github.com/kenhgt247/video.git
-cd video
-pip install -r requirements.txt -r ke_chuyen/requirements.txt
-playwright install chromium
+Trang web chạy trên Cloudflare Workers, phim dựng trên GitHub Actions và cất ở GitHub Releases. Kho công khai được dùng máy dựng miễn phí, nhưng khi đó ai cũng xem được mã, kịch bản và phim.
 
-# Dựng thử một phim anime. FAKE_TTS=1: dùng tiếng bíp thay giọng đọc cho nhanh
-FAKE_TTS=1 python anime/lam_phim.py anime/mau/co_tich.txt ra_thu
-```
+1. Trong `web/wrangler.toml`, đặt `REPO = "tài-khoản/tên-kho"`. Dòng `name` là tên địa chỉ trang.
+2. Trong kho: **Settings** → **Secrets and variables** → **Actions**, thêm:
 
-Trên Windows, chạy trong WSL hoặc Git Bash. Video nằm trong thư mục `ra_thu`. Máy không có card đồ họa vẽ chậm: phim 1 phút có thể mất từ nửa tiếng trở lên.
+| Tên | Giá trị | Bắt buộc |
+|---|---|---|
+| `GH_PAT` | Khóa GitHub fine-grained, chỉ kho này, quyền **Actions** và **Contents** ở mức **Read and write** | Có |
+| `CF_API_TOKEN` | Khóa Cloudflare theo mẫu **Edit Cloudflare Workers** | Có |
+| `CF_ACCOUNT_ID` | Account ID trong Cloudflare, mục **Workers & Pages** | Có |
+| `APP_PASSWORD` | Mật khẩu vào trang web, nên dài và khó đoán | Có |
+| `CLAUDE_KEY` | Khóa Claude API, cho nút "Claude viết kịch bản". Tính tiền theo lượt | Không |
+| `SUPADATA_KEY` | Khóa [Supadata](https://supadata.ai), để lấy lời từ link video | Không |
 
-Muốn có giọng đọc thật thì cài thêm VieNeu rồi bỏ `FAKE_TTS=1`:
+3. Tab **Actions** → **Dang trang web** → **Run workflow**. Xong thì mở bước **Dang web** để lấy địa chỉ.
 
-```bash
-pip install vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
-```
+Không viết khóa vào bất kỳ tệp nào trong kho.
 
-Các máy dựng khác nhận một tệp `job.json` có dạng `{"id": "thu", "script": "nội dung kịch bản"}`:
+## Đổi thương hiệu
 
-```bash
-python tong_tai/lam_phim.py job.json ra_thu       # Kịch tính
-python ke_chuyen/dung_phim.py job.json ra_thu     # Kể chuyện
-python engine/lam_video.py job.json ra_thu        # Vẽ tay
-```
+Tên, tên kênh, hotline và hashtag nằm ở một chỗ: `web/src/thuong_hieu.js`. Sửa xong thì mở lại `start.bat`.
+
+- **Logo trong phim Vẽ tay:** `engine/assets/logo.png` (nền trong suốt)
+- **Biểu tượng trang web:** `engine/assets/app_icon_180.png` và `app_icon_512.png`
 
 ## Các thư mục
 
@@ -175,6 +148,15 @@ anime/                phim anime
 tong_tai/             phim kịch tính
 ke_chuyen/            phim người que; dung_phim.py có phần giọng đọc dùng chung
 engine/               video vẽ tay, kho hình, nhạc, từ điển phát âm (phat_am.json)
+  capcut_tts.py         giọng đọc CapCut  giong_capcut.json     danh sách giọng
+khoi/                 phim khối 3D
+  nguoi.js              nhân vật: dáng khối, mặt, quần áo, tóc, mũ
+  the_gioi.js           con vật, nhà, cổng, đồ vật, ánh sáng
+  may.js                máy quay, chữ     phim/                 mỗi phim một tệp
+  lam_phim.py           lồng tiếng, xuất video; --xem để xem thử từng cảnh
+  three/                thư viện three.js 0.180 (giấy phép MIT)
+may_nha/              chạy cả trang trên máy tính Windows (start.bat)
+tests/                kiểm tra tự động
 ```
 
 ## Sửa và thêm nhân vật, cảnh, cử chỉ
@@ -185,7 +167,7 @@ Mọi thứ trong phim anime là chữ và số trong code, không phải tệp 
 
 ```js
 V('tai_xe', 'Tài xế', ['tài xế', 'bác tài'], {
-  toc: 5, ao: m('#4c9a6a'), aoK: 'so_mi', quan: m('#8a7a5a'), giong: 'Quốc Tuấn'
+  toc: 5, ao: m('#4c9a6a'), aoK: 'so_mi', quan: m('#8a7a5a'), giong: 'Anh Dũng trẻ'
 });
 ```
 
@@ -193,43 +175,17 @@ Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồ
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
 
+**Phim khối 3D mới:** chép `khoi/phim/di_lui.js` thành tên khác rồi sửa. Mỗi câu trong `doan` có lời đọc (`loi`) và các cảnh (`canh`: vị trí máy quay, tiếng động, nhân vật). Từ bọc trong `*dấu sao*` hiện màu đỏ. Xem thử không cần giọng: `python khoi/lam_phim.py --xem <tên> <thư mục ra>`.
+
 **Vẽ thử:** điện thoại và máy Mac tự vẽ ngay trên trang. Máy tính Windows, Linux thì máy chủ vẽ giúp (`.github/workflows/xem-thu.yml`), vì bộ vẽ 3D làm đơ máy yếu.
 
 **Không cần thêm bằng tay:** đồ vật hay bối cảnh kịch bản nhắc tới mà kho chưa có, trang Anime nhờ Workers AI (phần miễn phí của Cloudflare) chọn món và màu từ khuôn dựng sẵn rồi nối vào cuối kịch bản. Cách viết khối: xem `docs/CHI_TIET_KICH_BAN.md`.
 
+**Cảnh mưa:** ghi chữ "mưa" vào dòng `CẢNH:`, ví dụ `CẢNH: khu phố, đêm mưa | An`.
+
 **Thêm cảnh:** chép một cảnh gần giống trong `anime/canh_duhoc.js` rồi sửa đồ đạc và màu. Nhớ thêm tên gọi của cảnh vào `NOI_` trong `anime/may.js`.
 
 **Sửa từ đọc sai:** thêm từ và cách đọc vào `engine/phat_am.json`, hoặc dùng mục "Từ điển đọc" ở trang Vẽ tay.
-
-## Tự làm một phần mềm tương tự
-
-Không biết lập trình vẫn làm được nếu có một trợ lý AI viết code cùng. Quan trọng là làm đúng thứ tự, mỗi bước ra một thứ xem được.
-
-1. **Một cảnh, một nhân vật, 10 giây.** Chưa cần giọng, chưa cần web. Hình chưa đẹp thì chưa đi tiếp.
-2. **Quy ước viết kịch bản.** Chốt vài lệnh đơn giản như `CẢNH:`, `Tên (nét mặt): lời nói`. Người đọc hiểu, máy cũng đọc được.
-3. **Máy đọc kịch bản.** Biến chữ thành danh sách: giây nào, ai, ở đâu, làm gì, góc máy nào. Gặp từ lạ thì báo lỗi rõ ràng, đừng im lặng bỏ qua.
-4. **Giọng đọc.** Cho máy đọc trước, đo độ dài từng câu, rồi mới xếp giờ cho hình. Làm ngược lại thì miệng và phụ đề sẽ lệch.
-5. **Xuất video.** Mở trình duyệt ẩn, vẽ từng khung hình, chuyển cho `ffmpeg` ghép với tiếng.
-6. **Đưa lên máy dựng.** Chia phim thành nhiều khúc cho nhiều máy vẽ cùng lúc rồi ghép lại.
-7. **Trang web.** Làm sau cùng, chỉ gồm ba việc: lấy câu lệnh, dán kịch bản, dựng phim.
-
-**Kinh nghiệm rút ra khi làm kho này:**
-
-- **Bản xem thử và bản dựng thật dùng chung một mã vẽ.** Nhờ vậy xem sao ra vậy.
-- **Câu lệnh gửi cho AI lấy danh sách cảnh, nhân vật từ chính phần mềm.** Thêm một cảnh mới thì câu lệnh tự có cảnh đó.
-- **Cho máy nghe lại giọng đọc.** Mỗi câu đọc vài lượt, Whisper chép lại, giữ lượt giống kịch bản nhất.
-- **Máy của GitHub không có card đồ họa.** Cài Mesa giúp vẽ 3D nhanh hơn từ 20 đến 50 lần so với bộ vẽ mặc định của Chrome.
-- **Khúc nào hỏng thì tự vẽ lại khúc đó,** đừng bắt làm lại cả phim.
-- **Luôn mở video thật ra xem.** Có lần máy báo thành công nhưng mấy giây đầu mất cả căn phòng.
-
-Câu mở đầu bạn có thể gửi cho AI:
-
-```text
-Tôi muốn làm phần mềm biến kịch bản chữ thành video hoạt hình khung dọc 1080x1920.
-Tôi không biết lập trình. Hãy làm từng bước nhỏ, mỗi bước cho tôi xem được hình hoặc video.
-Bước đầu: vẽ bằng code một căn phòng và một nhân vật, nhân vật vẫy tay trong 10 giây.
-Hãy tham khảo cách chia thư mục của kho https://github.com/kenhgt247/video, thư mục anime.
-```
 
 ## Lỗi hay gặp
 
@@ -237,18 +193,18 @@ Hãy tham khảo cách chia thư mục của kho https://github.com/kenhgt247/vi
 |---|---|
 | "GitHub không nhận lệnh dựng (401)" hoặc "(403)" | Chìa khóa `GH_PAT` hết hạn hoặc thiếu quyền Actions, Contents. Tạo lại, thay vào Secrets, rồi chạy lại **Dang trang web** |
 | "GitHub không nhận lệnh dựng (404)" | Dòng `REPO` trong `web/wrangler.toml` chưa đúng, hoặc chìa khóa chưa được chọn kho này |
-| Bước đăng web báo lỗi Cloudflare | Kiểm tra `CLOUDFLARE_ACCOUNT_ID` và `CF_API_TOKEN` |
+| Bước đăng web báo lỗi Cloudflare | Kiểm tra `CF_ACCOUNT_ID` và `CF_API_TOKEN` |
 | Chờ mãi không thấy dựng | Vào tab **Actions** xem đã bật chưa. Kho riêng tư có thể đã hết số phút miễn phí |
-| Lần dựng đầu rất lâu | Bình thường: máy phải tải thư viện và mô hình giọng đọc, các lần sau nhanh hơn |
+| Lần dựng đầu rất lâu | Bình thường: máy phải tải thư viện, các lần sau nhanh hơn |
+| "Không đọc được câu nào bằng giọng CapCut" | Xem lại mạng rồi dựng lại. Vẫn lỗi thì có thể CapCut đã đổi cách gọi |
+| "Cổng 4320 đang có phần mềm khác dùng" | Xưởng video đã mở sẵn, hoặc đổi `CONG` trong `.env` |
 | Đọc sai một từ | Thêm từ đó vào `engine/phat_am.json` |
 | Kịch bản báo "chưa có cảnh" | Dùng cảnh trong danh sách trên trang, hoặc tự thêm cảnh mới |
 
 ## Xây trên những công cụ này
 
-[VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (giọng đọc tiếng Việt) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (kiểm tra giọng) · [Playwright](https://playwright.dev) · [FFmpeg](https://ffmpeg.org) · [Mesa](https://mesa3d.org) · [Cloudflare Workers](https://workers.cloudflare.com) · [GitHub Actions](https://github.com/features/actions)
+Giọng đọc CapCut · [Playwright](https://playwright.dev) · [FFmpeg](https://ffmpeg.org) · [Mesa](https://mesa3d.org) · [Cloudflare Workers](https://workers.cloudflare.com) · [GitHub Actions](https://github.com/features/actions)
 
-## Quyền sử dụng
+## Nguồn mã
 
-Bạn có thể chép kho về để học và dùng thử cho riêng mình. Kho chưa gắn giấy phép mã nguồn mở, nên nếu muốn dùng mã hoặc hình để kinh doanh hay phát hành lại, hãy mở một **Issue** để hỏi trước.
-
-Khi đăng video của bạn, hãy thay tên và logo Du Học Hải Dương, Bùi Văn Bắc bằng của bạn (xem Bước 6).
+Bản này phát triển từ [kenhgt247/video](https://github.com/kenhgt247/video); trang Phim hay tải bộ dựng từ [kenhgt247/Phim-hay](https://github.com/kenhgt247/Phim-hay). Hai kho đó chưa gắn giấy phép mã nguồn mở, tác giả cho dùng thử riêng và yêu cầu hỏi trước khi kinh doanh hoặc phát hành lại.

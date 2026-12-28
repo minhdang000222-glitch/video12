@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HD Vẽ Tay – dựng video vẽ tay du học từ kịch bản.
+"""Dựng video vẽ tay từ kịch bản.
 
 Cách chạy:  python engine/lam_video.py job.json out/
 job.json:   {"id": "...", "script": "<kịch bản>", "voice": "auto:nam"}
@@ -16,6 +16,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import stroke
 import kichban as KB
+import capcut_tts as CC
+from may_tinh import ffmpeg_exe, utf8
+from thuong_hieu import TH
 
 A = os.path.join(HERE, 'assets') + '/'
 W, H, FPS = 1080, 1920, 30
@@ -27,22 +30,15 @@ COLS = 3
 SCX, SCY = 540, 830                       # tâm vùng nội dung trên màn hình
 SUB_Y = 1440
 PER_CHAPTER = 8                           # tối đa số ô nội dung trên một bảng
-DEFAULT_PHONE = 'Hotline/Zalo: 0912 434 666'
+DEFAULT_PHONE = TH['hotline']
 GAP = 0.32                                # nghỉ giữa các ô
 OVERVIEW = 1.15                           # lùi máy xem toàn cảnh cuối chương (ngắn + có tiếng vút để không bị hẫng)
 LEAD = 0.25
 HANDF = A + 'PatrickHand-Regular.ttf'
 
 
-def ffmpeg_exe():
-    try:
-        import imageio_ffmpeg
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    except Exception:
-        return 'ffmpeg'
-
-
 FF = ffmpeg_exe()
+utf8()
 
 
 def log(*a):
@@ -111,7 +107,7 @@ VOICES, USED_VOICE = [], ['']
 
 
 def tts_all(texts, voice, work):
-    """Đọc từng ô bằng VieNeu-TTS (chạy tiến trình riêng). FAKE_TTS=1: tạo im lặng để thử."""
+    """Đọc từng ô bằng giọng CapCut (capcut_tts.py). FAKE_TTS=1: tạo im lặng để thử."""
     outs = [os.path.join(work, f'say_{i:03d}.wav') for i in range(len(texts))]
     if os.environ.get('FAKE_TTS'):
         for t, o in zip(texts, outs):
@@ -121,24 +117,14 @@ def tts_all(texts, voice, work):
                 tone = (np.sin(np.arange(n) / 44100 * 2 * np.pi * 180) * 600).astype(np.int16)
                 w.writeframes(tone.tobytes())
         return outs
-    jf = os.path.join(work, 'tts.json')
-    job = {'texts': texts, 'outs': outs, 'voice': voice or 'auto:nam'}
-    if voice and voice.startswith('clone:'):                     # giọng nhân bản từ file ghi âm trong kho
-        src = os.path.join(HERE, 'assets', 'giong', voice[6:])
-        if not os.path.exists(src):
-            raise RuntimeError('Không tìm thấy file giọng mẫu: ' + voice[6:])
-        ref = os.path.join(work, 'giong_mau.wav')
-        subprocess.run([FF, '-v', 'error', '-y', '-i', src, '-ac', '1', '-ar', '24000', '-t', '15', ref], check=True)
-        job = {'texts': texts, 'outs': outs, 'ref_audio': ref}
-    json.dump(job, open(jf, 'w', encoding='utf-8'), ensure_ascii=False)
-    p = subprocess.run([sys.executable, os.path.join(HERE, 'vieneu_worker.py'), jf], capture_output=True, text=True)
-    log(p.stdout[-2000:])
-    VOICES[:] = [l.split('\t', 1)[1] for l in p.stdout.splitlines() if l.startswith('VOICE\t')]
-    picked = [l.split('\t', 1)[1] for l in p.stdout.splitlines() if l.startswith('PICKED\t')]
-    if picked:
-        USED_VOICE[0] = picked[0]
-    if p.returncode != 0 or not all(os.path.exists(o) for o in outs):
-        raise RuntimeError('Không tạo được giọng đọc VieNeu.\n' + (p.stderr or '')[-1500:])
+    g = CC.tim_giong(voice or 'auto:nam')
+    VOICES[:] = [CC.nhan(x) for x in CC.GIONG]
+    USED_VOICE[0] = CC.nhan(g)
+    log('Giọng:', USED_VOICE[0])
+    loi = CC.doc_nhieu([(t, g, o) for t, o in zip(texts, outs)], lambda i, e: log(f'  giọng {i + 1}/{len(texts)}', e or ''))
+    hong = [(i, e) for i, e in enumerate(loi) if e]
+    if hong:
+        raise RuntimeError(f'Không đọc được ô {hong[0][0] + 1} bằng giọng CapCut: {hong[0][1]}')
     return outs
 
 
@@ -663,6 +649,7 @@ def whoosh(sr, dur=0.55):
 def music_bed(key, voice, sr, vol=50):
     """Nhạc nền đủ dài bằng voice, nhỏ dần khi có lời (ducking), vào/ra êm.
     vol 0..100: 50 = nhạc nhỏ hơn giọng khoảng 17 dB (chuẩn video nói)."""
+    from scipy.ndimage import uniform_filter1d
     folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'nhac')
     path = None
     for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
@@ -689,7 +676,7 @@ def music_bed(key, voice, sr, vol=50):
     bed[:fi] *= np.linspace(0, 1, fi); bed[-fo:] *= np.linspace(1, 0, fo)
     # độ to: so với giọng đọc (đo trên đoạn có lời)
     win = int(0.05 * sr)
-    env = np.sqrt(np.convolve(voice ** 2, np.ones(win) / win, mode='same'))
+    env = np.sqrt(np.maximum(uniform_filter1d(voice.astype(np.float64) ** 2, win, mode='constant'), 0))  # trung bình trượt: nhanh hơn np.convolve hàng trăm lần
     act = env > 0.02
     v_rms = float(np.sqrt((voice[act] ** 2).mean())) if act.any() else 0.1
     m_rms = float(np.sqrt((bed[bed != 0] ** 2).mean())) + 1e-9
@@ -698,7 +685,7 @@ def music_bed(key, voice, sr, vol=50):
     # nhỏ nhạc khi đang nói (khoảng 6 dB), lên lại từ từ trong khoảng lặng
     a = np.clip(env / 0.04, 0, 1)
     k = int(0.35 * sr)
-    a = np.convolve(a, np.ones(k) / k, mode='same')
+    a = uniform_filter1d(a, k, mode='constant')
     bed *= 1 - 0.5 * np.clip(a * 1.6, 0, 1)
     return bed.astype(np.float32)
 
@@ -745,7 +732,7 @@ def top_band():
     im = Image.fromarray(band)
     logo = Image.open(A + 'logo.png').convert('RGBA'); logo.thumbnail((240, 122))
     im.alpha_composite(logo, (64, 140))
-    d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = 'CHUYỆN DU HỌC'; tw = d.textlength(t, font=f)
+    d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = TH['ten'].upper(); tw = d.textlength(t, font=f)
     d.rounded_rectangle((W - 170 - tw - 60, 164, W - 170, 226), radius=31, fill=BLUE)
     d.text((W - 170 - tw - 30, 172), t, font=f, fill='white')
     return np.asarray(im).copy()
@@ -937,7 +924,7 @@ def make_cover(b, title, outpath):
     d = ImageDraw.Draw(im)
     # nhãn chủ đề
     t = KB.khong_dau(title + ' ' + b['say'])
-    tag = 'DU HỌC ĐÀI LOAN' if 'dai loan' in t else ('DU HỌC HÀN QUỐC' if ('han quoc' in t or 'topik' in t) else 'CHUYỆN DU HỌC')
+    tag = 'DU HỌC ĐÀI LOAN' if 'dai loan' in t else ('DU HỌC HÀN QUỐC' if ('han quoc' in t or 'topik' in t) else TH['ten'].upper())
     if b.get('image', '').startswith('truong/') or re.search(r'\btap \d+', t):
         tag = 'MỖI NGÀY MỘT TRƯỜNG'
     f = F(46, 'ExtraBold'); tw = d.textlength(tag, font=f)
@@ -1055,8 +1042,8 @@ def make(job, outdir):
     if not blocks:
         raise RuntimeError('Kịch bản trống.')
     if not any(b['cta'] for b in blocks):
-        blocks.append({'big': 'Inbox Du Học Hải Dương', 'small': '', 'num': None, 'img': 'logo', 'cta': True,
-                       'say': 'Cần tư vấn, inbox Du Học Hải Dương nhé.'})
+        blocks.append({'big': f"Nhắn tin cho {TH['ten']}", 'small': '', 'num': None, 'img': 'logo', 'cta': True,
+                       'say': f"Theo dõi {TH['ten']} để xem thêm nhé."})
     cta = [b for b in blocks if b['cta']][-1]
     blocks = [b for b in blocks if not b['cta']] + [cta]           # ô kết luôn ở cuối
     used = []
@@ -1078,9 +1065,9 @@ def make(job, outdir):
     phone = (job['phone'] if 'phone' in job else DEFAULT_PHONE).strip()
     want_cta = job.get('cta', True)
     last = blocks[-1]
-    if want_cta or phone:                                          # ô kết luôn: Inbox Du Học Hải Dương + hotline
+    if want_cta or phone:                                          # ô kết luôn: lời mời nhắn tin + hotline
         if not re.match(r'(?i)\s*(bình luận|comment)\s+\S', last['big']):    # "Bình luận SÙNG HỮU": giữ từ khóa trên bảng
-            last['big'] = 'Inbox Du Học Hải Dương'
+            last['big'] = f"Nhắn tin cho {TH['ten']}"
         last['small'] = phone or last['small']
     if want_cta:                                                   # tự thêm lời nhắc thả tim / lưu / theo dõi nếu chưa có
         low = last['say'].lower()

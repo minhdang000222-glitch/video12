@@ -32,15 +32,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/venv
-          key: kc-venv-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v1
+          key: kc-venv-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v2
       - name: Nho mo hinh giong doc
         uses: actions/cache@v4
         with:
           path: |
-            ~/.cache/huggingface
-            ~/.cache/vieneu
             ~/.cache/ms-playwright
-          key: kc-models-v1
+          key: kc-models-v2
       - name: Cai ffmpeg
         run: |
           for i in 1 2 3; do sudo timeout -k 5 90 apt-get update -qq && sudo timeout -k 5 240 apt-get install -y -qq ffmpeg && break; sleep 10; done
@@ -49,8 +47,6 @@ jobs:
         run: |
           python -m venv ~/venv
           ~/venv/bin/pip install -r ke_chuyen/requirements.txt
-          # Ghim đúng bản đã chạy được (tokenizers 1.0 làm VieNeu báo lỗi)
-          ~/venv/bin/pip install vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Cai trinh ve
         run: ~/venv/bin/playwright install --with-deps chromium-headless-shell || ~/venv/bin/playwright install chromium
       - name: Dung phim

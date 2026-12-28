@@ -102,8 +102,8 @@ const DONG={
 if(DH){for(const k in DONG)delete DONG[k];Object.assign(DONG,{
  'ChatGPT tự chọn':'','Ngày đầu sang Đài':'lạc đường, không biết tiếng, bữa ăn đầu tiên, nhận phòng','Làm thêm, tan ca':'ca đêm, đồng nghiệp, ông chủ, lần đầu nhận lương','Gọi điện về nhà':'nói dối là ổn, mẹ đoán ra, bố cầm máy rồi im lặng','Tiền nong, tiết kiệm':'cuối tháng hết tiền, bẻ từng khoản chi, gửi tiền về','Bạn cùng phòng':'giận nhau vì chuyện nhỏ, chăm nhau lúc ốm, chia nhau bát mì','Tình yêu xa':'lệch giờ, cuộc gọi hụt, món quà gửi về','Tết xa nhà':'giao thừa trong ca làm, nồi bánh chưng ở ký túc xá','Học hành, thi cử':'nghe giảng không hiểu, thi tiếng Trung, thuyết trình','Hiểu lầm hài hước':'nói sai tiếng Trung, gọi nhầm món, đi nhầm tàu','Đồ ăn và nỗi nhớ':'nấu món mẹ hay nấu, chợ đêm, gói gia vị giấu trong vali','Về thăm quê':'về không báo trước, làng thay đổi, bố mẹ già đi','Bão, động đất, ốm đau':'ngày bão nghỉ học, một mình đi viện, người lạ giúp đỡ','Trước ngày đi':'xếp vali, bữa cơm cuối, bố chở ra sân bay','Ra trường, chọn đường':'ở lại hay về, đi xin việc, buổi phỏng vấn'})
  const chu=(e,t)=>{e.firstChild.textContent=t},an=(...a)=>a.forEach(x=>x.hidden=true)
- document.title='Chuyện du học, một người kể';document.querySelector('#dau span').textContent='CHUYỆN DU HỌC';0
- const h=document.querySelector('section[data-b="1"] h2'),a=document.createElement('a');a.href='/ke-chuyen';a.textContent='‹ Các kiểu kể chuyện khác';a.style.cssText='display:inline-block;padding:4px 0 12px;font-weight:700;color:var(--do);text-decoration:none';h.before(a);h.textContent='Chuyện du học, một người kể';h.nextElementSibling.textContent='Phim ngắn khung dọc cho TikTok và Facebook. Chép câu lệnh, dán vào ChatGPT, rồi chép kịch bản nó viết sang bước 2.'
+ document.title='Một người kể';document.querySelector('#dau span').textContent='MỘT NGƯỜI KỂ';0
+ const h=document.querySelector('section[data-b="1"] h2'),a=document.createElement('a');a.href='/ke-chuyen';a.textContent='‹ Các kiểu kể chuyện khác';a.style.cssText='display:inline-block;padding:4px 0 12px;font-weight:700;color:var(--do);text-decoration:none';h.before(a);h.textContent='Chuyện đời, một người kể';h.nextElementSibling.textContent='Phim ngắn khung dọc cho TikTok và Facebook. Chép câu lệnh, dán vào ChatGPT, rồi chép kịch bản nó viết sang bước 2.'
  an($('chonkieu'),$('chonkieu').previousElementSibling,$('l1'),$('l4'),$('chonk'),$('khung').parentNode);$('khung').parentNode.parentNode.style.gridTemplateColumns='1fr'
  chu($('dong').parentNode,'Chủ đề');chu($('dai').parentNode,'Phim dài');$('ytuong').placeholder='Ví dụ: lần đầu đi làm thêm, nghe nhầm lời ông chủ'
  $('dai').replaceChildren(...[[1,'Khoảng 1 phút'],[1.5,'Khoảng 1 phút rưỡi'],[2,'Khoảng 2 phút'],[3,'Khoảng 3 phút'],[5,'Khoảng 5 phút']].map(([v,t])=>new Option(t,v)));$('dai').value=1.5;$('khung').value='doc';$('nhac').value='nhe_nhang'
@@ -382,7 +382,7 @@ const HON_DH=`CHUYỆN PHẢI NHƯ THẾ NÀO
 - Không có người giàu giấu mặt, không trả thù, không kẻ ác. Không chê ngoại hình, vùng miền hay dân tộc nào.
 - Không bịa luật, học phí, mức lương, tên trường. Không quảng cáo, không hứa thu nhập, không mời đi du học.`
 const lenhDH=()=>{const p=+$('dai').value,chu=Math.round(p*280/10)*10,cau=Math.round(chu/12),canh=p<=1?'4 đến 6':p<=1.5?'5 đến 8':p<=2?'7 đến 10':p<=3?'9 đến 13':'14 đến 20',lat=p<=1.5?'một cú lật ở gần cuối':p<=3?'một bất ngờ nhỏ ở giữa và một cú lật ở gần cuối':'khoảng mỗi phút một bất ngờ nhỏ và một cú lật lớn ở gần cuối',phut=String(p).replace('.',',')
-return `Bạn viết phim ngắn hoạt hình cho kênh "Chuyện du học" trên TikTok và Facebook: chuyện đời thường của du học sinh Việt Nam ở Đài Loan, do MỘT NGƯỜI kể, xưng "tôi". Hãy viết một kịch bản dài khoảng ${phut} phút, tức khoảng ${chu} chữ lời kể, khoảng ${cau} câu KỂ, ${canh} cảnh, có ${lat}. Viết ĐỦ số chữ.
+return `Bạn viết phim ngắn hoạt hình trên TikTok và Facebook: chuyện đời thường của du học sinh Việt Nam ở Đài Loan, do MỘT NGƯỜI kể, xưng "tôi". Hãy viết một kịch bản dài khoảng ${phut} phút, tức khoảng ${chu} chữ lời kể, khoảng ${cau} câu KỂ, ${canh} cảnh, có ${lat}. Viết ĐỦ số chữ.
 
 NẾU Ở TRÊN tôi đã chọn một chuyện trong danh sách bạn gợi ý, hoặc bạn vừa phân tích một video và tôi đã chọn truyện, thì viết đúng chuyện đó.
 ${deDH()}
@@ -432,7 +432,7 @@ TRẢ VỀ: chỉ kịch bản trong MỘT khối mã, không giải thích. Nga
 BÀI ĐĂNG:
 FACEBOOK: 3 đến 5 câu kể như tâm sự, không lộ cú lật, câu cuối hỏi người đọc, ghi "(Câu chuyện hư cấu)".
 TIKTOK: 1 câu ngắn gợi tò mò, kèm 5 hashtag.`.replace('VAO_','VÀO')}
-const lenhYDH=()=>`Bạn viết phim ngắn hoạt hình cho kênh "Chuyện du học" trên TikTok và Facebook: chuyện đời thường của du học sinh Việt Nam ở Đài Loan, một người kể, xưng "tôi", mỗi phim khoảng ${String($('dai').value).replace('.',',')} phút.
+const lenhYDH=()=>`Bạn viết phim ngắn hoạt hình trên TikTok và Facebook: chuyện đời thường của du học sinh Việt Nam ở Đài Loan, một người kể, xưng "tôi", mỗi phim khoảng ${String($('dai').value).replace('.',',')} phút.
 
 ${deDH()}
 

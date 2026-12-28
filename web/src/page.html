@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HD Vẽ Tay – Du Học Hải Dương</title>
+<title>Vẽ tay – %%TEN%%</title>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -101,7 +101,7 @@
 </head>
 <body>
 <div id="login" class="card hide">
-  <h2>HD Vẽ Tay – Du Học Hải Dương</h2>
+  <h2>Vẽ tay – %%TEN%%</h2>
   <label>Mật khẩu</label>
   <input type="password" id="pw" autocomplete="current-password">
   <p><button class="btn" onclick="login()">Vào</button> <span id="loginMsg" class="muted"></span></p>
@@ -127,13 +127,13 @@
         <summary><b>Học từ video hot của kênh khác</b> (chép lời rồi viết lại của mình)</summary>
         <p class="muted">Dán link TikTok/Facebook/YouTube để lấy lời, hoặc tự dán lời vào ô. Chỉ học ý tưởng: AI sẽ viết mới hoàn toàn, kiểm tra lại số liệu, bỏ lời quảng cáo của bên kia.</p>
         <div class="row"><input type="text" id="hotUrl" placeholder="https://www.tiktok.com/@.../video/..." style="flex:1"><button class="btn ghost" id="hotGet" onclick="hotFetch()">Lấy lời</button></div>
-        <textarea id="hotText" placeholder="Lời của video gốc..." style="margin-top:8px;min-height:100px" oninput="localStorage.setItem('hdvt_hot', this.value); preview()"></textarea>
+        <textarea id="hotText" placeholder="Lời của video gốc..." style="margin-top:8px;min-height:100px" oninput="localStorage.setItem('xuong_hot', this.value); preview()"></textarea>
         <p class="row"><button class="btn or" onclick="copyRemix()">Chép câu lệnh viết lại</button></p>
         <div id="hotMsg" class="muted"></div>
       </details>
       <label>Loại video</label>
       <div class="row" id="kinds">
-        <button class="chip on" data-kind="kienthuc">Kiến thức du học</button>
+        <button class="chip on" data-kind="kienthuc">Kiến thức</button>
         <button class="chip" data-kind="truong">Giới thiệu trường</button>
       </div>
       <div id="schoolBox" class="hide" style="margin-top:8px">
@@ -190,7 +190,7 @@
         <summary><b>Cách nhanh hơn: tạo trợ lý riêng trong ChatGPT hoặc Gemini (làm một lần)</b></summary>
         <ol class="muted" style="padding-left:18px">
           <li>Bấm <b>Chép hướng dẫn trợ lý</b> bên dưới.</li>
-          <li><b>ChatGPT</b> (trên máy tính hoặc chatgpt.com): GPTs → <b>Tạo</b> → tab <b>Cấu hình</b> → dán vào ô <b>Hướng dẫn</b>, đặt tên "Kịch bản Du Học Hải Dương", bật <b>Tìm kiếm web</b> → <b>Tạo</b> (chọn "Chỉ mình tôi").</li>
+          <li><b>ChatGPT</b> (trên máy tính hoặc chatgpt.com): GPTs → <b>Tạo</b> → tab <b>Cấu hình</b> → dán vào ô <b>Hướng dẫn</b>, đặt tên "Kịch bản %%TEN%%", bật <b>Tìm kiếm web</b> → <b>Tạo</b> (chọn "Chỉ mình tôi").</li>
           <li><b>Gemini</b>: Gems → <b>Gem mới</b> → dán vào ô <b>Hướng dẫn</b> → Lưu.</li>
           <li>Từ nay chỉ cần gõ: <i>"Chủ đề: học bổng Bộ Giáo dục Đài Loan. Độ dài: 1 phút"</i>, trợ lý tự tìm nguồn và trả kịch bản đúng định dạng để dán vào bước 2.</li>
         </ol>
@@ -212,22 +212,11 @@
     <div class="card">
       <h2><span>3</span>Tạo video</h2>
       <label>Giọng đọc</label>
-      <select id="voice" onchange="localStorage.setItem('hdvt_voice', this.value)"><option value="auto:nam">Nam (tự chọn giọng Bắc)</option><option value="auto:nu">Nữ (tự chọn giọng Bắc)</option></select>
+      <select id="voice" onchange="localStorage.setItem('xuong_voice', this.value)"><option value="auto:nam">Nam (tự chọn)</option><option value="auto:nu">Nữ (tự chọn)</option></select>
       <div id="voiceNote" class="muted"></div>
       <details id="ntBox" style="margin-top:8px" ontoggle="if(this.open) loadNt()">
         <summary><b>Nghe thử tất cả giọng rồi chọn</b></summary>
         <div id="ntList" class="muted" style="margin-top:6px">Đang tải...</div>
-      </details>
-      <details style="margin-top:8px">
-        <summary>Thêm giọng của anh (nhân bản từ file ghi âm)</summary>
-        <p class="muted">Ghi âm 10–15 giây đọc rõ ràng, phòng yên tĩnh (dùng app Ghi âm của iPhone), rồi chọn file ở đây.</p>
-        <p class="warn">Kho GitHub đang để công khai nên ai cũng tải được file ghi âm này. Chỉ tải lên nếu chấp nhận điều đó, và chỉ dùng giọng của người đã đồng ý.</p>
-        <div class="row" style="align-items:center">
-          <input type="text" id="gName" placeholder="Tên giọng (VD: anh Bắc)" style="flex:1">
-          <input type="file" id="gFile" accept="audio/*,.m4a,.mp3,.wav">
-          <button class="btn ghost" onclick="upVoice()">Lưu giọng</button>
-        </div>
-        <div id="gMsg" class="muted"></div>
       </details>
       <label>Nhạc nền</label>
       <div class="row">
@@ -246,9 +235,9 @@
       </details>
       <label>Tô màu hình</label>
       <div class="tabs3"><button class="chip on" id="mauIt" type="button" onclick="mauSet('it')">2 ô điểm nhấn</button><button class="chip" id="mauHet" type="button" onclick="mauSet('het')">Tất cả các ô</button></div>
-      <label>Hotline hiện ở ô cuối video (dưới chữ "Inbox Du Học Hải Dương") và trong bài đăng</label>
-      <input type="text" id="phone" placeholder="VD: Hotline/Zalo: 09xx xxx xxx" onchange="localStorage.setItem('hdvt_contact', this.value)">
-      <label style="display:flex;gap:10px;align-items:flex-start;color:#333;font-size:15px;margin-top:12px"><input type="checkbox" id="cta" checked onchange="localStorage.setItem('hdvt_cta', this.checked ? '1' : '0')" style="width:auto"> Cuối video: hiện lần lượt 4 biểu tượng tim · lưu · chia sẻ · theo dõi kèm tiếng "tách", và đọc câu "Thả tim, lưu video và theo dõi kênh…" nếu kịch bản chưa có</label>
+      <label>Hotline hiện ở ô cuối video (dưới chữ "Nhắn tin cho %%TEN%%") và trong bài đăng</label>
+      <input type="text" id="phone" placeholder="VD: Hotline/Zalo: 09xx xxx xxx" onchange="localStorage.setItem('xuong_contact', this.value)">
+      <label style="display:flex;gap:10px;align-items:flex-start;color:#333;font-size:15px;margin-top:12px"><input type="checkbox" id="cta" checked onchange="localStorage.setItem('xuong_cta', this.checked ? '1' : '0')" style="width:auto"> Cuối video: hiện lần lượt 4 biểu tượng tim · lưu · chia sẻ · theo dõi kèm tiếng "tách", và đọc câu "Thả tim, lưu video và theo dõi kênh…" nếu kịch bản chưa có</label>
       <p><button class="btn" id="go" onclick="make()">Tạo video</button></p>
       <div id="job"></div>
     </div>
@@ -258,7 +247,7 @@
   <section id="tab-ds" class="hide">
     <div class="card">
       <h2>Video đã làm</h2>
-      <p class="muted">Video lưu trên GitHub (mục Releases). Bấm "Tải về" để lưu vào máy.</p>
+      <p class="muted">Bấm "Tải về" để lưu vào máy.</p>
       <div class="list" id="list"></div>
     </div>
   </section>
@@ -317,35 +306,28 @@
 </div>
 
 <script>
-const SAMPLE = `TIÊU ĐỀ: TOPIK 4 khỏi chứng minh tài chính?
-NGUỒN: Bộ Tư pháp Hàn Quốc – thông báo về visa du học sinh
+const SAMPLE = `TIÊU ĐỀ: 5 bước tiết kiệm khi lương chưa cao
 
-TOPIK 4 | khỏi chứng minh tiền?
-Có TOPIK cấp bốn, sắp không cần chứng minh tài chính khi xin visa du học Hàn?
+Lương thấp | vẫn để dành được?
+Lương chưa cao, có để dành được tiền không? Được, nếu làm đúng thứ tự.
 
-Bộ Tư pháp Hàn công bố | 7/10/2026 @visa_d_2_hoac_d_10
-Bộ Tư pháp Hàn Quốc đã công bố kế hoạch đổi visa cho du học sinh.
+1. Để dành trước | tiêu sau @so_tiet_kiem
+Một: vừa nhận lương, chuyển ngay một phần vào tài khoản tiết kiệm, rồi mới tiêu.
 
-1. Miễn chứng minh | tài chính @so_tiet_kiem_ngan_hang
-Một: người có TOPIK cấp bốn được miễn chứng minh tài chính khi xin visa du học.
+2. Ghi lại | mỗi khoản chi @so_chi_tieu_hang_ngay
+Hai: ghi lại mọi khoản chi trong một tháng. Bạn sẽ thấy tiền đi đâu.
 
-2. Làm thêm | = tiếng Hàn + điểm học
-Hai: điều kiện làm thêm sẽ xét theo trình độ tiếng Hàn và điểm học do trường xác nhận.
+3. Bớt một thứ | không bớt tất cả
+Ba: chọn đúng một khoản hay tiêu quá tay để cắt. Cắt hết mọi thứ thì không ai theo được lâu.
 
-3. 1 đến 3 năm | visa tìm việc
-Ba: visa tìm việc sau tốt nghiệp cho ở từ một đến ba năm, tuỳ tiếng Hàn và mức chuẩn bị.
+4. Tự nấu | vài bữa một tuần @tu_nau_an_bep_chung
+Bốn: tự nấu vài bữa mỗi tuần, vừa rẻ vừa biết mình ăn gì.
 
-Siết chặt | tiền cọc tăng
-Đi kèm là siết chặt: mở rộng tiền đặt cọc du học với các nước có nguy cơ cư trú trái phép cao.
+5. Xem lại | cuối tháng @lich_khoanh_han_chot
+Năm: cuối tháng ngồi xem lại, tháng sau tăng thêm một chút.
 
-Áp dụng khi nào? | nửa cuối năm nay
-Bộ cho biết phần tự làm được sẽ áp dụng từ nửa cuối năm nay, nhưng chưa nêu ngày cụ thể.
-
-Có TOPIK sớm | = hồ sơ càng có lợi
-Vì vậy, có TOPIK càng sớm thì làm hồ sơ càng có lợi.
-
-Bạn có TOPIK cấp mấy? | Comment hoặc inbox nhé! @logo
-Bạn đang có TOPIK cấp mấy? Comment nhé, hoặc inbox Du Học Hải Dương để được tư vấn lộ trình.`;
+Bạn đang ở bước mấy? | Bình luận nhé! @logo
+Bạn đang ở bước mấy rồi? Bình luận cho mình biết nhé.`;
 
 const $ = id => document.getElementById(id);
 let LEN = 60, KHO = null, PA = {}, PA_RX = null;
@@ -438,7 +420,7 @@ const RULES = `QUY TẮC NỘI DUNG (bắt buộc):
 2. Mỗi con số, ngày tháng, số tiền, điều kiện trong kịch bản phải có trong trang bạn đã mở. Không có thì bỏ hẳn, không đoán, không làm tròn khác đi.
 3. Ưu tiên thông tin mới nhất; nếu trang không ghi năm áp dụng thì nói rõ trong phần KIỂM TRA.
 4. Văn nói tự nhiên, câu ngắn, thân thiện với học sinh và phụ huynh. Không hứa hẹn kiểu "chắc chắn đỗ", "100% miễn phí".
-5. Ô đầu là câu hỏi hoặc điều bất ngờ gây tò mò ngay 3 giây đầu. Ô cuối là lời kêu gọi comment hoặc inbox Du Học Hải Dương.
+5. Ô đầu là câu hỏi hoặc điều bất ngờ gây tò mò ngay 3 giây đầu. Ô cuối là lời kêu gọi comment hoặc nhắn tin cho %%TEN%%.
 
 ĐỊNH DẠNG (giữ đúng tuyệt đối; chữ thường; không markdown, không dấu * #, không emoji, không đánh số "Ô 1"):
 TIÊU ĐỀ: (một dòng)
@@ -481,7 +463,7 @@ function tenChuDe() {   // tự điền chủ đề, không đè lên chủ đ�
 // hình trong kho hợp với bài giới thiệu trường (chỉ đưa tên nào đang có thật trong kho)
 const HINH_TRUONG = 'cong_truong_dai_hoc truong_dai_hoc truong_nao_phu_hop hoc_sinh_xem_gioi_thieu_truong hoc_sinh_ngac_nhien hoc_sinh_suy_nghi_chon_nganh hoc_sinh_tim_thong_tin_dien_thoai la_ban_dinh_huong nga_re_hai_con_duong thap_101 tau_cao_toc_dai_loan di_xe_buyt mua_the_giao_thong lac_duong giang_duong giao_su_giang_bai lop_hoc_tieng hoc_tieng_trung hoc_tieng_han nhom_hoc_tieng luyen_noi_cung_ban sach_giao_trinh_tieng the_tu_vung thi_tocfl_may_tinh chung_chi_tocfl chung_chi_topik hoc_nhu_the_nao hoc_thong_qua_du_an hoc_nghe_trong_xuong phong_thi_nghiem thuc_tap_cong_ty lam_viec_gi chuyen_nganh_hoc hoc_nganh_gi nganh_co_khi_ky_thuat nganh_cong_nghe_thong_tin nganh_dien_tu_ban_dan nganh_quan_tri_khach_san nganh_kinh_doanh_quoc_te nganh_lam_dep nganh_dau_bep nganh_logistics nganh_dieu_duong cau_lac_bo_am_nhac giao_luu_van_hoa_quoc_te quan_ly_thoi_gian ke_hoach_hoc_tap dong_hoc_phi phi_cho_truong bam_may_tinh_chi_phi chi_phi_du_hoc bo_me_lo_hoc_phi so_chi_tieu_hang_ngay the_bao_hiem_y_te hoc_bong nhan_tien_hoc_bong nhan_giay_khen diem_chuyen_can bang_diem ky_tuc_xa_dai_loan ky_tuc_xa_han_quoc phong_ky_tuc_xa_hai_nguoi phong_tro don_dang_ky_nhap_hoc ho_so_du_hoc nop_ho_so danh_sach_kiem_tra_ho_so lich_khoanh_han_chot tiec_nuoi_vi_tre_han phong_van_visa nhan_visa_vui_mung giay_phep_lam_them gioi_han_gio_lam_them lam_chui thu_canh_bao_nha_truong tu_van_vien_gio_ngon_tro_canh_bao giay_xac_nhan_so_du tuoi_18_den_22 gia_dinh_hop_ban_ke_hoach phu_huynh_lo_lang tu_van_phu_huynh bang_tot_nghiep le_tot_nghiep leo_bac_thang_muc_tieu may_bay_cat_canh chuan_bi_vali tro_ly_khoa hoc_sinh_co_don giao_vien_ban_ngu bi_om_nam_giuong'.split(' ');
 const DONG_TRUONG = `CẤM viết những câu sau, vì dán vào trường nào cũng đúng:
-- "Bạn muốn đi du học mà chưa biết chọn trường nào?", "Hôm nay Du Học Hải Dương sẽ giới thiệu...", "Đến đây chắc hẳn nhiều bạn...", "Thử tưởng tượng...", "Vậy trường có gì thú vị?"
+- "Bạn muốn đi du học mà chưa biết chọn trường nào?", "Hôm nay kênh sẽ giới thiệu...", "Đến đây chắc hẳn nhiều bạn...", "Thử tưởng tượng...", "Vậy trường có gì thú vị?"
 - "vô cùng thuận tiện", "môi trường năng động", "cơ sở vật chất hiện đại", "lợi thế đáng cân nhắc", "theo thông tin của trung tâm" lặp đi lặp lại.
 - Ô chỉ để chuyển ý hoặc chỉ khuyên "hãy hỏi kỹ". Muốn khuyên thì nói rõ hỏi câu gì và vì sao.
 
@@ -498,7 +480,7 @@ function lenhTruong() {
   const h = HE[$('he').value], id = schoolId(), photos = ((KHO && KHO.truong) || {})[id] || [], facts = $('facts').value.trim(), ph = x => Math.max(1, Math.round((cells - 3) * x));
   const hinh = HINH_TRUONG.filter(n => KHO && KHO.names.includes(n)), nay = new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
   const luat = RULES.replace(/5\. Ô đầu là[^\n]*\n/, '').replace(/Không tự thêm @tên hình nào khác[^\n]*\n/, 'Lời đọc luôn nằm ở dòng riêng bên dưới dòng CHỮ TO | chữ nhỏ.\n');
-  return `Bạn là người tư vấn du học lâu năm của Du Học Hải Dương, nói thẳng, tính tiền kỹ cho phụ huynh, không quảng cáo hộ trường. Hãy viết kịch bản video vẽ tay dọc (TikTok/Reels) về: ${$('topic').value.trim() || 'giới thiệu ' + tenTruong()}.
+  return `Bạn là người tư vấn du học lâu năm, nói thẳng, tính tiền kỹ cho phụ huynh, không quảng cáo hộ trường. Hãy viết kịch bản video vẽ tay dọc (TikTok/Reels) về: ${$('topic').value.trim() || 'giới thiệu ' + tenTruong()}.
 Hệ cần giới thiệu: ${h.ten}. Người xem chính: ${h.nguoi}, và bố mẹ của họ.
 Hôm nay là ${nay}.
 Độ dài: ${cells} Ô kể cả Ô kết, tổng lời đọc khoảng ${words} tiếng.
@@ -592,7 +574,7 @@ function promptText() {
   const plan = `khoảng ${nice}: ${cells} Ô (${cells - 1} Ô nội dung + 1 Ô kết), tổng lời đọc khoảng ${words} tiếng` +
     (sec > 240 ? '. Video dài: chia nội dung thành các phần rõ ràng, mỗi phần khoảng 8 Ô (máy sẽ vẽ mỗi phần trên một bảng riêng)' : '');
   const facts = $('facts').value.trim();
-  return `Bạn là biên tập viên nội dung của trung tâm Du Học Hải Dương (du học Đài Loan và Hàn Quốc). Hãy viết kịch bản cho một video vẽ tay dọc (TikTok/Reels) về chủ đề: ${$('topic').value.trim() || '(chủ đề)'}.
+  return `Bạn là biên tập viên nội dung của kênh %%TEN%%. Hãy viết kịch bản cho một video vẽ tay dọc (TikTok/Reels) về chủ đề: ${$('topic').value.trim() || '(chủ đề)'}.
 Độ dài: ${plan}.
 
 ${RULES}
@@ -609,7 +591,7 @@ async function aiWrite() {
   const sec = lenSeconds();
   const cells = Math.max(3, Math.round((sec - 4) / 5.6));
   const words = Math.round((sec - 4 - cells * 0.35) * 4.2 / 10) * 10;
-  const system = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) của trung tâm Du Học Hải Dương (du học Đài Loan và Hàn Quốc).\n\n${RULES}`;
+  const system = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) của kênh %%TEN%%.\n\n${RULES}`;
   const user = `Chủ đề: ${$('topic').value.trim()}\nĐộ dài: khoảng ${sec} giây = ${cells} Ô (gồm Ô kết), tổng lời đọc khoảng ${words} tiếng.\nThông tin/nguồn tôi có:\n${$('facts').value.trim() || '(không có — hãy tự tìm nguồn chính thức)'}${schoolPart()}`;
   $('aiBtn').disabled = true;
   $('copyMsg').innerHTML = '<span class="spin"></span>Claude đang tìm nguồn chính thức và viết (khoảng 1–2 phút)...';
@@ -622,7 +604,7 @@ async function aiWrite() {
   $('aiBtn').disabled = false;
 }
 async function copyGpt() {
-  const t = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) của trung tâm Du Học Hải Dương (du học Đài Loan và Hàn Quốc). Người dùng sẽ gửi chủ đề, độ dài, và có thể kèm thông tin/link. Nhiệm vụ: trả về DUY NHẤT kịch bản đúng định dạng dưới đây để dán thẳng vào phần mềm, không chào hỏi, không giải thích thêm.
+  const t = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) của kênh %%TEN%%. Người dùng sẽ gửi chủ đề, độ dài, và có thể kèm thông tin/link. Nhiệm vụ: trả về DUY NHẤT kịch bản đúng định dạng dưới đây để dán thẳng vào phần mềm, không chào hỏi, không giải thích thêm.
 
 ĐỘ DÀI: giọng đọc khoảng 4 tiếng mỗi giây. 30 giây ≈ 5 Ô, 1 phút ≈ 10 Ô, 2 phút ≈ 20 Ô, 3 phút ≈ 31 Ô (đã gồm Ô kết). Mỗi Ô có lời đọc khoảng 18–24 tiếng.
 
@@ -781,7 +763,7 @@ function buildPaRx() {
 let USED = [];
 function preview() {
   const txt = $('script').value;
-  localStorage.setItem('hdvt_script', txt);
+  localStorage.setItem('xuong_script', txt);
   const d = parse(txt);
   const blocks = d.blocks.filter(b => b.say || b.big);
   const words = blocks.reduce((n, b) => n + b.say.split(/\s+/).filter(Boolean).length, 0);
@@ -880,7 +862,7 @@ async function make() {
   missRecord(script);
   try {
     const j = await api('/api/tao', { method: 'POST', body: JSON.stringify({ script, voice: $('voice').value, phone: $('phone').value.trim(), cta: $('cta').checked, nhac: $('nhac').value, nhac_vol: +$('nhacVol').value, mau: MAU }) });
-    localStorage.setItem('hdvt_job', j.id);
+    localStorage.setItem('xuong_job', j.id);
     watch(j.id);
   } catch (e) { $('job').innerHTML = `<div class="warn">${e.message}</div>`; $('go').disabled = false; }
 }
@@ -891,7 +873,7 @@ function watch(id) {
     let s; try { s = await api('/api/trangthai/' + id); } catch (e) { return; }
     const sec = Math.round((Date.now() - t0) / 1000);
     if (s.state === 'xong') {
-      clearInterval(POLL); $('go').disabled = false; localStorage.removeItem('hdvt_job');
+      clearInterval(POLL); $('go').disabled = false; localStorage.removeItem('xuong_job');
       const kt = s.info.kiem_tra;
       const ktHtml = Array.isArray(kt) ? (kt.length ? `<div class="warn"><b>Máy tự kiểm tra thấy ${kt.length} điểm cần xem:</b><br>${kt.map(x => '• ' + escH(x)).join('<br>')}</div>`
         : '<div class="ok">Máy tự kiểm tra: không thấy lỗi (không có khoảng lặng, không tràn chữ, không lặp hình).</div>') : '';
@@ -901,7 +883,7 @@ function watch(id) {
         <p class="muted">Ảnh bìa làm riêng cho lưới kênh TikTok: chữ to nằm giữa, đáy tối để số lượt xem hiện rõ. Khi đăng TikTok: Chỉnh sửa ảnh bìa → Tải lên (từ Ảnh) → chọn ảnh bìa này.</p>
         ${postsBox(s.info.script || $('script').value, id)}`;
     } else if (s.state === 'loi') {
-      clearInterval(POLL); $('go').disabled = false; localStorage.removeItem('hdvt_job');
+      clearInterval(POLL); $('go').disabled = false; localStorage.removeItem('xuong_job');
       $('job').innerHTML = `<div class="warn">${escH(s.error || 'Lỗi')}${s.url ? ` – <a href="${s.url}" target="_blank">xem chi tiết</a>` : ''}</div>`;
     } else {
       $('job').innerHTML = `<p><span class="spin"></span>${s.state === 'cho' ? 'Đang chờ máy dựng...' : 'Đang dựng video (đọc giọng, vẽ, ghép)...'} <span class="muted">${sec}s · video 1 phút mất khoảng 3–8 phút, video dài lâu hơn; có thể đóng trang và quay lại sau</span></p>`;
@@ -934,26 +916,26 @@ async function saveVideo(id, btn, bia) {
 // ---------------- bài đăng TikTok / Facebook / YouTube ----------------
 function hashtags(text) {
   const t = khongDau(text);
-  const tags = ['#duhochaiduong'];
+  const tags = ['%%HASHTAG%%'];
   if (/dai loan|taiwan/.test(t)) tags.push('#duhocdailoan', '#taiwan');
   if (/han quoc|korea|topik|tieng han/.test(t)) tags.push('#duhochanquoc', '#korea');
   if (/hoc bong/.test(t)) tags.push('#hocbong');
   if (/visa/.test(t)) tags.push('#visa');
   if (/topik/.test(t)) tags.push('#topik');
   if (/lam them|vua hoc vua lam/.test(t)) tags.push('#vuahocvualam');
-  tags.push('#duhoc');
+  if (/du hoc/.test(t)) tags.push('#duhoc');
   return [...new Set(tags)];
 }
 function makePosts(scriptText) {
   const d = parse(scriptText || '');
   const bl = d.blocks.filter(b => !b.cta);
   const cta = d.blocks.find(b => b.cta);
-  const title = d.title || (bl[0] ? bl[0].big : 'Video du học');
-  const contact = (localStorage.getItem('hdvt_contact') || 'Hotline/Zalo: 0912 434 666').trim();
+  const title = d.title || (bl[0] ? bl[0].big : 'Video');
+  const contact = (localStorage.getItem('xuong_contact') || '%%HOTLINE%%').trim();
   const tags = hashtags(scriptText);
   const hook = bl[0] ? bl[0].say : title;
   const points = bl.slice(1).map(b => (b.num ? b.num + '. ' : '✅ ') + b.big + (b.small ? ' – ' + b.small : ''));
-  const ctaLine = cta ? cta.say : 'Comment hoặc inbox Du Học Hải Dương để được tư vấn nhé!';
+  const ctaLine = cta ? cta.say : 'Bình luận hoặc nhắn tin cho %%TEN%% nhé!';
   const src = d.source ? 'Nguồn: ' + d.source : '';
   const tiktok = [hook, '', points.slice(0, 4).join('\n'), '', ctaLine, contact, '', tags.join(' ')].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n').trim().slice(0, 2200);
   const facebook = [title.toUpperCase(), '', hook, '', points.join('\n'), '', '👉 ' + ctaLine, contact ? '📞 ' + contact : '', src ? '\n📌 ' + src : '', '', tags.join(' ')].filter(x => x !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -969,7 +951,7 @@ function postsBox(scriptText, id) {
     <textarea id="pt-${id}">${escH(POSTS[id].tiktok)}</textarea>
     <p class="row"><button class="btn or" onclick="copyPost('${id}', this)">Chép bài</button></p>
     <label>SĐT / Zalo thêm vào mọi bài (lưu lại cho lần sau)</label>
-    <input type="text" value="${escH(localStorage.getItem('hdvt_contact') || 'Hotline/Zalo: 0912 434 666')}" placeholder="VD: Hotline/Zalo 09xx xxx xxx" onchange="localStorage.setItem('hdvt_contact', this.value)">
+    <input type="text" value="${escH(localStorage.getItem('xuong_contact') || '%%HOTLINE%%')}" placeholder="VD: Hotline/Zalo 09xx xxx xxx" onchange="localStorage.setItem('xuong_contact', this.value)">
   </div>`;
 }
 function showPost(id, k, btn) {
@@ -1020,14 +1002,14 @@ async function quickAdd(w) {
 }
 
 // ---------------- nhạc nền ----------------
-let NHAC = [], MAU = localStorage.getItem('hdvt_mau') || 'it';
-function mauSet(v) { MAU = v; localStorage.setItem('hdvt_mau', v); $('mauIt').classList.toggle('on', v === 'it'); $('mauHet').classList.toggle('on', v === 'het'); }
+let NHAC = [], MAU = localStorage.getItem('xuong_mau') || 'it';
+function mauSet(v) { MAU = v; localStorage.setItem('xuong_mau', v); $('mauIt').classList.toggle('on', v === 'it'); $('mauHet').classList.toggle('on', v === 'het'); }
 async function loadNhac() {
   try { NHAC = (await api('/api/nhac')).list || []; } catch (e) { NHAC = []; }
-  const cur = localStorage.getItem('hdvt_nhac') || 'nhe_nhang';
+  const cur = localStorage.getItem('xuong_nhac') || 'nhe_nhang';
   $('nhac').innerHTML = NHAC.map(n => `<option value="${n.key}">${escH(n.ten)}</option>`).join('') + '<option value="tat">Tắt nhạc nền</option>';
   $('nhac').value = [...$('nhac').options].some(o => o.value === cur) ? cur : (NHAC[0] ? NHAC[0].key : 'tat');
-  $('nhacVol').value = localStorage.getItem('hdvt_nhac_vol') || 50;
+  $('nhacVol').value = localStorage.getItem('xuong_nhac_vol') || 50;
   nhacShow();
 }
 function nhacShow() {
@@ -1039,7 +1021,7 @@ function nhacShow() {
   const a = $('nhacAudio'); a.volume = Math.min(1, 0.15 + $('nhacVol').value / 120);
 }
 function nhacSave() {
-  localStorage.setItem('hdvt_nhac', $('nhac').value); localStorage.setItem('hdvt_nhac_vol', $('nhacVol').value);
+  localStorage.setItem('xuong_nhac', $('nhac').value); localStorage.setItem('xuong_nhac_vol', $('nhacVol').value);
   const a = $('nhacAudio'); if (!a.classList.contains('hide') && a.dataset.k !== $('nhac').value) { a.pause(); a.classList.add('hide'); }
   nhacShow();
 }
@@ -1057,14 +1039,14 @@ async function nhacUpload() {
     const buf = new Uint8Array(await f.arrayBuffer()); let bin = '';
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     const d = await api('/api/nhac', { method: 'POST', body: JSON.stringify({ b64: btoa(bin), ext, ten, nguon: $('nhacNguon').value.trim() }) });
-    localStorage.setItem('hdvt_nhac', d.key); await loadNhac(); $('nhacMsg').textContent = 'Đã thêm. Video tạo từ giờ có thể chọn bài này.';
+    localStorage.setItem('xuong_nhac', d.key); await loadNhac(); $('nhacMsg').textContent = 'Đã thêm. Video tạo từ giờ có thể chọn bài này.';
   } catch (e) { $('nhacMsg').textContent = e.message; }
   $('nhacUp').disabled = false;
 }
 
 // ---------------- kho ảnh: hình còn thiếu, câu lệnh vẽ, tải ảnh lên ----------------
 const MISS_MIN = 1.5;                         // điểm khớp dưới mức này = kịch bản chưa có hình hợp
-const STYLE_DRAW = `You will draw illustrations for whiteboard hand-drawn explainer videos of a Vietnamese study-abroad center (Du Học Hải Dương). Keep EVERY image in exactly this same style:
+const STYLE_DRAW = `You will draw illustrations for whiteboard hand-drawn explainer videos of a Vietnamese channel (%%TEN%%). Keep EVERY image in exactly this same style:
 - Hand-drawn marker doodle, thick clean black outlines, simple flat colors only: royal blue #2046AA, red #D62632, orange #EE8014, light grey, natural skin tone. No shading, no gradients.
 - Plain pure white background. No floor shadow, no frame, no border.
 - NO text, NO letters, NO numbers, NO logos, NO watermark anywhere (signs and papers stay blank).
@@ -1076,8 +1058,8 @@ const STYLE_DRAW = `You will draw illustrations for whiteboard hand-drawn explai
   * "Student Lan": Vietnamese teenage girl, black hair with orange bow, royal blue polo shirt, dark skirt.
   * "Parents": Vietnamese mother (bun hair, purple blouse) and father (short hair, grey shirt), around 45 years old.
 - The ideas below are written in Vietnamese: understand the meaning and draw ONE clear scene or object that shows it (no words in the picture).`;
-const missGet = () => { try { return JSON.parse(localStorage.getItem('hdvt_miss') || '[]'); } catch (e) { return []; } };
-const missSet = a => localStorage.setItem('hdvt_miss', JSON.stringify(a.slice(0, 80)));
+const missGet = () => { try { return JSON.parse(localStorage.getItem('xuong_miss') || '[]'); } catch (e) { return []; } };
+const missSet = a => localStorage.setItem('xuong_miss', JSON.stringify(a.slice(0, 80)));
 function missKeyOk(t) {                         // đã có hình mang tên / từ khoá này thì thôi
   const x = t.toLowerCase().trim();
   return !KHO.names.some(n => { const m = KHO.meta[n] || {}; return (m.ten || '').toLowerCase() === x || (m.tu_khoa || []).some(k => k.toLowerCase() === x); });
@@ -1124,7 +1106,7 @@ function copyDraw(grid) {
     t = STYLE_DRAW + '\n\nEach time I send "LÔ n", draw that lot as a 2x2 grid of 4 SEPARATE illustrations on ONE white canvas (landscape 3:2). Leave very wide empty white gaps between the 4 pictures, no borders, no dividing lines, no text, no numbers. Each picture stays fully inside its own quarter.\n\n'
       + L.map((g, k) => `LÔ ${k + 1}\n` + g.map((m, j) => `- ${pos[j]}: "${m.t}"${m.y ? ` (ngữ cảnh: ${m.y})` : ''}`).join('\n') + (g.length < 4 ? `\n- the remaining quarter(s): leave empty white` : '')).join('\n\n')
       + '\n\nStart with LÔ 1 now. Then wait for me to say "LÔ 2".';
-    localStorage.setItem('hdvt_lots', JSON.stringify(L.map(g => g.map(m => m.t))));
+    localStorage.setItem('xuong_lots', JSON.stringify(L.map(g => g.map(m => m.t))));
     copyTxt(t, `Đã chép câu lệnh ${L.length} lô (mỗi lô 4 hình). Dán vào ChatGPT, vẽ xong lô nào thì tải ảnh về, chọn "Ảnh lưới 4 hình" và chọn lô đó ở dưới.`);
   } else {
     t = STYLE_DRAW + '\n\nDraw each idea below as a SEPARATE horizontal 4:3 image, one image per reply, in this order. Start with number 1, then wait for me to say "tiếp".\n\n'
@@ -1147,11 +1129,11 @@ function khoMode(g) {
   khoLotFill();
 }
 function khoLotFill() {
-  let L = []; try { L = JSON.parse(localStorage.getItem('hdvt_lots') || '[]'); } catch (e) {}
+  let L = []; try { L = JSON.parse(localStorage.getItem('xuong_lots') || '[]'); } catch (e) {}
   if ($('khoLot')) $('khoLot').innerHTML = '<option value="">Chọn lô...</option>' + L.map((g, k) => `<option value="${k}">Lô ${k + 1}: ${escH(g.join(' · '))}</option>`).join('');
 }
 function khoFillLot() {
-  let L = []; try { L = JSON.parse(localStorage.getItem('hdvt_lots') || '[]'); } catch (e) {}
+  let L = []; try { L = JSON.parse(localStorage.getItem('xuong_lots') || '[]'); } catch (e) {}
   const g = L[+$('khoLot').value]; if (!g) return;
   document.querySelectorAll('#khoNames input.kn').forEach((x, i) => x.value = g[i] || '-');
 }
@@ -1221,7 +1203,7 @@ async function hotFetch() {
   try {
     $('hotMsg').textContent = 'Đang lấy lời. Video dài có thể mất vài phút, hãy giữ trang này mở.';
     const loi = await window.layLoiVideo(url, s => { b.textContent = `Đang chép ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; });
-    $('hotText').value = loi; localStorage.setItem('hdvt_hot', loi);
+    $('hotText').value = loi; localStorage.setItem('xuong_hot', loi);
     $('hotMsg').textContent = `Đã lấy ${loi.split(/\s+/).length} chữ. Bấm "Chép câu lệnh viết lại".`;
   } catch (e) { $('hotMsg').innerHTML = `<div class="warn">${escH(e.message)}</div>`; }
   b.disabled = false; b.textContent = 'Lấy lời';
@@ -1230,7 +1212,7 @@ async function copyRemix() {
   const src = $('hotText').value.trim();
   if (src.length < 20) return alert('Chưa có lời video gốc.');
   const sec = lenSeconds(), cells = Math.max(3, Math.round((sec - 4) / 5.6));
-  const t = `Bạn là biên tập viên kịch bản video vẽ tay của Du Học Hải Dương. Dưới đây là LỜI CỦA MỘT VIDEO CỦA KÊNH KHÁC. Chỉ HỌC Ý TƯỞNG / CHỦ ĐỀ rồi VIẾT MỚI HOÀN TOÀN kịch bản của Du Học Hải Dương, khoảng ${sec} giây (${cells} Ô).
+  const t = `Bạn là biên tập viên kịch bản video vẽ tay của %%TEN%%. Dưới đây là LỜI CỦA MỘT VIDEO CỦA KÊNH KHÁC. Chỉ HỌC Ý TƯỞNG / CHỦ ĐỀ rồi VIẾT MỚI HOÀN TOÀN kịch bản của %%TEN%%, khoảng ${sec} giây (${cells} Ô).
 - CẤM SAO CHÉP: không chép lại câu nào, không có cụm 6 chữ liên tiếp giống bài gốc. Câu mở khác hẳn, đổi thứ tự trình bày, đổi ví dụ, đổi cách kết.
 - Bỏ hết tên kênh, tên trung tâm, số điện thoại, link, lời quảng cáo của bên kia. Không nhắc tới video gốc.
 - Bài gốc có thông tin sai, phóng đại hoặc hứa hẹn kiểu môi giới (bao đậu visa, chắc chắn có việc...) thì KHÔNG lặp lại.
@@ -1259,27 +1241,26 @@ function copyScore(src, said) {
 // ---------------- giọng đọc ----------------
 async function loadVoices() {
   let g; try { g = await api('/api/giong'); } catch (e) { return; }
-  const sel = $('voice'), keep = localStorage.getItem('hdvt_voice') || sel.value;
-  let html = '<optgroup label="Tự chọn"><option value="auto:nam">Nam (tự chọn giọng Bắc)</option><option value="auto:nu">Nữ (tự chọn giọng Bắc)</option></optgroup>';
-  if (g.clones.length) html += '<optgroup label="Giọng của anh (nhân bản)">' + g.clones.map(c => `<option value="clone:${escH(c)}">${escH(c.replace(/\.[^.]+$/, '').replace(/_/g, ' '))}</option>`).join('') + '</optgroup>';
-  if (g.voices.length) html += '<optgroup label="Giọng VieNeu">' + g.voices.map(v => `<option value="${escH(v)}">${escH(v)}</option>`).join('') + '</optgroup>';
+  const sel = $('voice'), keep = localStorage.getItem('xuong_voice') || sel.value;
+  let html = '<optgroup label="Tự chọn"><option value="auto:nam">Nam (tự chọn)</option><option value="auto:nu">Nữ (tự chọn)</option></optgroup>';
+  if (g.voices.length) html += '<optgroup label="Giọng CapCut">' + g.voices.map(v => `<option value="${escH(v)}">${escH(v)}</option>`).join('') + '</optgroup>';
   sel.innerHTML = html;
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
-  $('voiceNote').textContent = g.voices.length ? `${g.voices.length} giọng VieNeu` : 'Danh sách đầy đủ các giọng VieNeu sẽ hiện sau khi tạo xong video đầu tiên.';
+  $('voiceNote').textContent = `${g.voices.length} giọng CapCut`;
 }
 let NT_POLL = null;
 async function loadNt() {
   let j; try { j = await api('/api/nghethu'); } catch (e) { $('ntList').textContent = e.message; return; }
   const btn = `<p class="row"><button class="btn ghost" onclick="makeNt(this)">${j.items.length ? 'Tạo lại bản nghe thử' : 'Tạo bản nghe thử'}</button></p>
-    <p class="muted">Máy đọc cùng một câu bằng từng giọng (mất khoảng 10–20 phút, chỉ cần làm 1 lần; thêm giọng nhân bản mới thì tạo lại).</p>`;
+    <p class="muted">Máy đọc cùng một câu bằng từng giọng (mất khoảng 1 phút, chỉ cần làm 1 lần).</p>`;
   if (j.running) {
     $('ntList').innerHTML = '<p><span class="spin"></span>Đang tạo bản nghe thử các giọng... có thể đóng trang, lát mở lại.</p>';
-    clearTimeout(NT_POLL); NT_POLL = setTimeout(loadNt, 20000); return;
+    clearTimeout(NT_POLL); NT_POLL = setTimeout(loadNt, 5000); return;
   }
   if (!j.items.length) { $('ntList').innerHTML = '<p>Chưa có bản nghe thử.</p>' + btn; return; }
   $('ntList').innerHTML = j.items.map(it => {
-    const val = it.label.startsWith('clone:') ? it.label : it.label;
-    const name = it.label.startsWith('clone:') ? 'Giọng của anh: ' + it.label.slice(6).replace(/\.[^.]+$/, '').replace(/_/g, ' ') : it.label;
+    const val = it.label;
+    const name = it.label;
     return `<div class="pa" style="flex-wrap:wrap"><span class="k" style="flex:1 1 100%">${escH(name)}</span>
       <audio controls preload="none" src="/a/giong/${it.id}" style="flex:1;min-width:200px;height:36px"></audio>
       <button class="chip" onclick="chooseVoice('${escH(val).replace(/'/g, "\\'")}')">Chọn</button></div>`;
@@ -1288,42 +1269,26 @@ async function loadNt() {
 function chooseVoice(v) {
   const sel = $('voice');
   if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', `<option value="${escH(v)}">${escH(v)}</option>`);
-  sel.value = v; localStorage.setItem('hdvt_voice', v);
-  $('voiceNote').textContent = 'Đã chọn: ' + v.replace(/^clone:/, 'giọng của anh: ');
+  sel.value = v; localStorage.setItem('xuong_voice', v);
+  $('voiceNote').textContent = 'Đã chọn: ' + v;
 }
 async function makeNt(btn) {
   btn.disabled = true;
   try { await api('/api/nghethu', { method: 'POST', body: '{}' }); setTimeout(loadNt, 4000); }
   catch (e) { alert(e.message); btn.disabled = false; }
 }
-async function upVoice() {
-  const f = $('gFile').files[0], name = $('gName').value.trim();
-  if (!f || !name) return alert('Nhập tên giọng và chọn file ghi âm.');
-  if (!confirm('File ghi âm này sẽ nằm trong kho GitHub công khai: ai cũng có thể tải về và dùng để giả giọng. Vẫn lưu giọng?')) return;
-  if (f.size > 4_000_000) return alert('File quá lớn, hãy ghi âm 10–15 giây thôi.');
-  $('gMsg').textContent = 'Đang lưu...';
-  const buf = new Uint8Array(await f.arrayBuffer()); let bin = '';
-  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-  const ext = (f.name.split('.').pop() || 'm4a');
-  try {
-    const j = await api('/api/giong', { method: 'POST', body: JSON.stringify({ name, b64: btoa(bin), ext }) });
-    localStorage.setItem('hdvt_voice', 'clone:' + j.file);
-    $('gMsg').textContent = 'Đã lưu giọng. Đã chọn giọng này cho video.'; loadVoices();
-  } catch (e) { $('gMsg').textContent = e.message; }
-}
-
 // ---------------- khởi động ----------------
 async function start() {
   try {
     [KHO, PA] = await Promise.all([api('/api/kho'), api('/api/phatam')]);
   } catch (e) { return; }
   show('app'); buildIdx(); buildPaRx(); loadVoices(); loadNhac(); mauSet(MAU);
-  $('script').value = localStorage.getItem('hdvt_script') || '';
-  $('hotText').value = localStorage.getItem('hdvt_hot') || '';
-  $('phone').value = localStorage.getItem('hdvt_contact') || 'Hotline/Zalo: 0912 434 666';
-  $('cta').checked = localStorage.getItem('hdvt_cta') !== '0';
+  $('script').value = localStorage.getItem('xuong_script') || '';
+  $('hotText').value = localStorage.getItem('xuong_hot') || '';
+  $('phone').value = localStorage.getItem('xuong_contact') || '%%HOTLINE%%';
+  $('cta').checked = localStorage.getItem('xuong_cta') !== '0';
   preview();
-  const j = localStorage.getItem('hdvt_job'); if (j) watch(j);
+  const j = localStorage.getItem('xuong_job'); if (j) watch(j);
 }
 fetch('/api/kho').then(r => r.status === 401 ? show('login') : start()).catch(() => show('login'));
 

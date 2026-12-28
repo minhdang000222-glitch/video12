@@ -1,6 +1,6 @@
-"""Đọc lời thoại bằng giọng VieNeu. Câu đã đọc rồi (cùng lời, cùng giọng) thì dùng lại, chỉ đọc câu mới hoặc câu đã sửa.
+"""Đọc lời thoại bằng giọng CapCut. Câu đã đọc rồi (cùng lời, cùng giọng) thì dùng lại, chỉ đọc câu mới hoặc câu đã sửa.
 python tong_tai/doc_giong.py <loi.json> <thư mục giọng>"""
-import json, os, sys
+import json, os, sys, tempfile
 import numpy as np
 from scipy.io import wavfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ke_chuyen'))
@@ -11,7 +11,7 @@ moi = [l for l in loi if (l['loi'], l['giong']) not in kho]
 if not moi and [k['cau'] for k in cu] == [l['loi'] for l in loi]: print(out, 'không có câu mới'); sys.exit()
 import dung_phim as D
 if moi:
-    os.makedirs('/tmp/gi', exist_ok=True); g, kt = D.doc_giong(moi, '/tmp/gi')
+    g, kt = D.doc_giong(moi, tempfile.mkdtemp())
     for l, x, k in zip(moi, g, kt): k['giong'] = l['giong']; kho[(l['loi'], l['giong'])] = (k, (np.clip(x, -1, 1) * 32767).astype(np.int16))
 ra = [kho[(l['loi'], l['giong'])] for l in loi]
 for f in os.listdir(out):

@@ -2,3 +2,8 @@ out/
 __pycache__/
 *.pyc
 job.json
+.venv/
+.du_lieu/
+.phim_hay/
+.env
+thanh_pham/

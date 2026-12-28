@@ -1,0 +1,63 @@
+// Turns a film module (khoi/phim/<name>.js) into frames. Every frame is a pure function of time, so chunks can render in parallel.
+import { THREE, kep, em, troi, rng } from './the_gioi.js';
+import { EffectComposer } from './three/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './three/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from './three/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from './three/jsm/postprocessing/OutputPass.js';
+const W = 1080, H = 1920;
+const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+R.setPixelRatio(1); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
+const cam = new THREE.PerspectiveCamera(40, W / H, .1, 400), rong = new THREE.Scene();
+const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 })), rp = new RenderPass(rong, cam), ao = new GTAOPass(rong, cam, W, H);
+ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16 }); ao.blendIntensity = .9;
+comp.addPass(rp); comp.addPass(ao); comp.addPass(new OutputPass());
+const C = document.createElement('canvas'); C.width = W; C.height = H; document.body.append(C); const g = C.getContext('2d', { alpha: false });
+let P, TL, ENV = [], dangDung = -1, canh = null;
+const sach = s => s.replace(/\*/g, '');
+
+window.nap = async ten => { await document.fonts.load('800 40px Mont', 'Ắ'); await document.fonts.load('900 40px Mont', 'Ắ'); P = (await import(`./phim/${ten}.js`)).default; return { ten: P.ten, nhac: P.nhac, loi: P.doan.filter(d => d.loi).map(d => ({ loi: d.doc || sach(d.loi), giong: P.giong[d.ai || 'toi'], ai: d.ai || 'toi' })) }; };
+
+// dai: seconds of each spoken line; nhip: where each line has sound, for caption timing
+window.xep = (dai, nhip = []) => {
+  let t = .15, k = 0; const noi = [], shots = [], am = [], chu = [], nen = [];
+  for (const d of P.doan) {
+    const a = t, L = d.loi ? dai[k] : 0, b = a + L + (d.nghi ?? (d.loi ? .1 : 0)) + (d.lang || 0);
+    if (d.loi) { noi.push({ t: a, ai: d.ai || 'toi' }); chuTheo(d, a, L, nhip[k], chu); k++; }
+    const tong = d.canh.reduce((s, c) => s + (c.phan || 1), 0); let x = a;
+    d.canh.forEach((c, i) => { const y = i === d.canh.length - 1 ? b : x + (b - a) * (c.phan || 1) / tong; shots.push({ c, t0: x, t1: y, ai: d.ai || 'toi' }); for (const [q, tn, to] of c.am || []) am.push({ t: x + (q < 0 ? y - x + q : q), ten: tn, to }); x = y; });
+    t = b;
+  }
+  shots[0].t0 = 0; TL = { T: t + (P.duoi || 0), noi, shots, am, chu }; shots.at(-1).t1 = TL.T;
+  for (const s of shots) { const amb = s.c.amb || 'que'; nen.length && nen.at(-1).amb === amb ? nen.at(-1).t1 = s.t1 : nen.push({ t0: s.t0, t1: s.t1, amb }); }
+  return { T: TL.T, noi, am, canh: nen, shots: shots.map(s => ({ t0: s.t0, t1: s.t1, co: '' })) };
+};
+window.datEnv = e => { ENV = e; };
+function chuTheo(d, a, L, nh, ra) { // two words at a time, timed by letter count over the voiced parts of the line
+  const w = d.loi.split(/\s+/); let do_ = false; const tu = w.map(x => { const m = x.startsWith('*') || do_; if (x.includes('*')) do_ = x.startsWith('*') ? !/\*.*\*/.test(x) : false; return { s: x.replace(/\*/g, ''), m }; });
+  const doan = nh?.length ? nh : [[0, L]], tg = doan.reduce((s, [x, y]) => s + y - x, 0), nang = tu.map(x => 2.2 + x.s.replace(/[^\p{L}\d]/gu, '').length * .55 + (/[,.!?]$/.test(x.s) ? .6 : 0)), tn = nang.reduce((s, x) => s + x, 0);
+  const gio = u => { let c = u * tg; for (const [x, y] of doan) { if (c <= y - x) return x + c; c -= y - x; } return doan.at(-1)[1]; };
+  let c = 0; const cum = []; for (let i = 0; i < tu.length;) { const n = i + 1 < tu.length && !/[,.!?:]$/.test(tu[i].s) ? 2 : 1, q = tu.slice(i, i + n), e = c + nang.slice(i, i + n).reduce((s, x) => s + x, 0); cum.push({ t0: a + gio(c / tn), t1: a + gio(e / tn), q }); c = e; i += n; }
+  cum.forEach((x, i) => { x.t1 = i + 1 < cum.length ? cum[i + 1].t0 : a + L + .12; ra.push(x); });
+}
+function dung(i) {
+  if (i === dangDung) return; if (canh) { canh.s.traverse(o => o.isLight && o.shadow?.map?.dispose()); }
+  const s = new THREE.Scene(), c = TL.shots[i].c, W_ = { s, cam, them: (...x) => (s.add(...x), x[0]) }; troi(s, c.troi || 'ngay', c.tam || [0, 0, 0], c.rong || 13, c.sau || (c.may[0][2] >= c.may[1][2] ? 1 : -1)); canh = { s, ve: c.dung(W_) }; dangDung = i;
+}
+const nh = (t, k) => Math.sin(t * 1.7 + k) * .6 + Math.sin(t * 2.9 + k * 2.3) * .4;
+window.veKhung = t => {
+  let i = TL.shots.findIndex(s => t < s.t1 - 1e-6); if (i < 0) i = TL.shots.length - 1; dung(i); const S = TL.shots[i], c = S.c, tt = Math.max(0, t - S.t0), D = S.t1 - S.t0, u = kep(tt / D), noi = ENV[Math.floor(t * 60)] || 0;
+  const q = c.em === 0 ? u : em(u), m = c.may, l = (a, b) => a.map((x, k) => x + ((b || a)[k] - x) * q), p = l(m[0], m[2]), n = l(m[1], m[3]); cam.fov = c.fov ? (Array.isArray(c.fov) ? c.fov[0] + (c.fov[1] - c.fov[0]) * q : c.fov) : 40; cam.updateProjectionMatrix();
+  const rung = (c.rung?.(tt, u) || 0); cam.position.set(p[0] + nh(t, 1) * .02 + Math.sin(t * 71) * rung, p[1] + nh(t, 2) * .02 + Math.cos(t * 83) * rung, p[2]); cam.lookAt(n[0], n[1], n[2]); cam.rotation.z += c.nghieng || 0;
+  canh.ve?.({ t: tt, u, D, noi: S.ai === c.noiBoi || c.noiBoi === true ? noi : 0, gio: t }); rp.scene = ao.scene = canh.s; comp.render(); g.drawImage(R.domElement, 0, 0); phu(t, S, u, tt); return C;
+};
+function phu(t, S, u, tt) {
+  const v = g.createRadialGradient(W / 2, H * .46, H * .32, W / 2, H * .46, H * .68); v.addColorStop(0, 'rgba(20,8,16,0)'); v.addColorStop(1, 'rgba(20,8,16,.42)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  if (S.c.troi === 'xua') { g.globalCompositeOperation = 'color'; g.fillStyle = 'rgba(176,128,62,.62)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+  if (S.c.dem) { const [a, b, nhan, mau, q0 = 0, q1 = 1] = S.c.dem, k = kep((u - q0) / (q1 - q0)), x = Math.round(a + (b - a) * k ** 3), to = k >= 1 ? 1 + .06 * Math.exp(-(u - q1) * 12) : 1; if (u >= q0) { g.save(); g.translate(W / 2, 330); g.scale(to, to); g.fillStyle = 'rgba(24,20,34,.86)'; g.beginPath(); g.roundRect(-430, -130, 860, 260, 36); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = mau; g.font = '900 138px Mont'; g.fillText(x.toLocaleString('vi-VN'), 0, -30); g.fillStyle = '#fff'; g.font = '800 58px Mont'; g.fillText(nhan, 0, 76); g.restore(); } }
+  if (S.c.tieuDe) { g.save(); g.textAlign = 'center'; g.lineJoin = 'round'; S.c.tieuDe.forEach(([s, m], i) => { g.font = '900 104px Mont'; g.lineWidth = 22; g.strokeStyle = '#1c1218'; g.strokeText(s, W / 2, 250 + i * 122); g.fillStyle = m; g.fillText(s, W / 2, 250 + i * 122); }); g.restore(); }
+  const x = TL.chu.find(x => t >= x.t0 && t < x.t1); if (!x) return; const k = kep((t - x.t0) / .1), to = .82 + .18 * (1 - (1 - k) ** 3); g.save(); g.translate(W / 2, 1330); g.scale(to, to); g.font = '900 84px Mont'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round'; const ds = x.q.map(z => z.s.replace(/[.,!?:]+$/, '')), sp = 24, rg = ds.map(s => g.measureText(s).width), tg = rg.reduce((a, b) => a + b, 0) + sp * (ds.length - 1); let X = -tg / 2;
+  ds.forEach((s, i) => { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 6; g.lineWidth = 18; g.strokeStyle = '#17101a'; g.strokeText(s, X, 0); g.shadowColor = 'transparent'; g.fillStyle = x.q[i].m ? '#ff4a3d' : '#fff'; g.fillText(s, X, 0); X += rg[i] + sp; }); g.restore();
+}
+window.anhKhung = (t, q = .93) => veKhung(t).toDataURL('image/jpeg', q);
+window.cacCanh = () => TL.shots.map(s => [s.t0, s.t1]);
+window.san = 1;

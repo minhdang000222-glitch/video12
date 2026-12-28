@@ -1,0 +1,47 @@
+TÊN: Chiếc ô đi lạc
+NHẠC: nhẹ
+VAI: An = du học sinh nam; Bà cụ = bà; Linh = bạn nữ tóc ngắn; Bé Na = bé gái
+
+CẢNH: cửa hàng tiện lợi, đêm mưa | An, Bà cụ
+[Bà cụ: thở dài, buồn]
+KỂ: Trời mưa rất to, mà An chỉ có đúng một chiếc ô.
+Bà cụ (buồn): Mưa thế này, bà lỡ chuyến xe cuối mất thôi.
+An (cười, cầm cái ô): Bà cầm ô của cháu đi. Nhà cháu gần lắm ạ.
+Bà cụ (ngạc nhiên): Thế còn cháu thì sao?
+An (cười, vẫy tay): Cháu chạy nhanh lắm, mưa không kịp ướt đâu!
+
+CẢNH: khu phố, đêm mưa | An
+[An: run, buồn]
+KỂ: Nhà An cách đó ba cây số.
+[An: run, khóc]
+KỂ: Hôm ấy, cậu ướt từ đầu đến chân.
+
+CẢNH: quán cà phê, sáng | An, Linh
+[Linh: cười, cầm cái ô]
+KỂ: Sáng hôm sau, chiếc ô quay về, kèm một mảnh giấy nhỏ.
+Linh (cười, cầm tờ giấy): Có bà cụ nhờ em gửi anh cái này.
+An (ngạc nhiên, cầm tờ giấy): Tặng người tiếp theo đang cần.
+[An: cười, cầm cái ô]
+KỂ: An không mang ô về. Cậu để nó lại ngay trước cửa quán.
+
+CẢNH: khu phố, chiều mưa | Linh
+[Linh: cười, cầm cái ô, đi]
+KỂ: Từ đó, chiếc ô đi khắp phố. Hôm thì che cho cô gái tan làm muộn.
+
+CẢNH: cổng trường đại học, sáng | Bà cụ
+[Bà cụ: cười, cầm cái ô]
+KỂ: Hôm thì đưa một bà cụ đi đón cháu.
+
+CẢNH: bến xe, đêm mưa | An
+[An: thở dài, buồn]
+KỂ: Ba tháng sau, lại một tối mưa to. An đứng ở bến xe, không có gì che đầu.
+VÀO: Bé Na
+Bé Na (cười, cầm cái ô): Anh ơi, anh cầm ô này đi. Nhà em gần lắm!
+[An: ngạc nhiên, che miệng]
+KỂ: An nhìn kỹ cán ô. Vẫn là chiếc ô cũ của cậu.
+An (cười, lau nước mắt): Thế còn em thì sao?
+Bé Na (mừng rỡ, vẫy tay): Mẹ em đến đón kia rồi ạ!
+[An: cười, cầm cái ô]
+KỂ: Mưa vẫn rơi. Nhưng tối ấy, An không còn ướt nữa.
+
+KẾT: Cho đi một chiếc ô, | có ngày nó quay về che cho mình. | Bạn từng được người lạ giúp chưa?
