@@ -14,7 +14,7 @@ on:
         default: "s=1&m=4&ao=0&b=2048"
       so_khuc:
         description: "Số khúc hình"
-        default: "10"
+        default: "6"
 permissions:
   contents: write
 concurrency:
