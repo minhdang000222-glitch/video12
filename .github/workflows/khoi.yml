@@ -14,7 +14,7 @@ on:
         default: "s=1&m=4&ao=0&b=2048"
       so_khuc:
         description: "Số khúc hình"
-        default: "6"
+        default: "12"
 permissions:
   contents: write
 concurrency:
@@ -23,7 +23,7 @@ concurrency:
 env:
   GIT_HTTP_LOW_SPEED_LIMIT: 1000
   GIT_HTTP_LOW_SPEED_TIME: 20
-  # máy dựng không có card đồ họa: bỏ lớp bóng khe (chậm gấp hai đến ba lần), 24 hình mỗi giây. Vulkan của Mesa vẽ một hình 0,3 đến 0,8 giây (đo 28/12/2026)
+  # máy dựng không có card đồ họa: bỏ lớp bóng khe (chậm gấp hai đến ba lần), 30 hình mỗi giây. Vulkan của Mesa vẽ một hình 0,6 đến 2,4 giây (đo 28/12/2026)
   VE3D: ${{ inputs.ve3d }}
   PHIM_FPS: "30"
   SO_KHUC: ${{ inputs.so_khuc }}
@@ -93,7 +93,7 @@ jobs:
   hinh:
     needs: giong
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -125,8 +125,8 @@ jobs:
           for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
       - name: Ve hinh
         run: |
-          # lỡ mất bộ vẽ hoặc bị treo thì vẽ lại khúc này bằng bộ vẽ kia
-          for v in vulkan egl vulkan; do BO_VE=$v timeout 600 python3 -u khoi/lam_phim.py --phan tam ${{ matrix.k }} && exit 0; echo "Vẽ lại"; pkill -9 -f chrom || true; pkill -9 ffmpeg || true; done; exit 1
+          # lỡ mất bộ vẽ hoặc bị treo (90 giây không ra hình) thì vẽ lại khúc này bằng bộ vẽ kia. Cảnh mưa ngập nước cần tới 2,4 giây một hình, nên hạn phải rộng
+          for v in vulkan egl vulkan; do BO_VE=$v timeout 1800 python3 -u khoi/lam_phim.py --phan tam ${{ matrix.k }} && exit 0; echo "Vẽ lại"; pkill -9 -f chrom || true; pkill -9 ffmpeg || true; done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: hinh-${{ matrix.k }}
