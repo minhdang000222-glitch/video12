@@ -21,7 +21,7 @@ def doc(*p):
 def test_catalogue_is_consistent():
     assert len(TEN) == len(CC.GIONG)
     assert set(CC.TEN_CU.values()) <= TEN
-    assert all(g['gioi'] in ('nam', 'nu') and g['ma'] and g['tai_nguyen'].isdigit() for g in CC.GIONG)
+    assert all(g['gioi'] in ('nam', 'nu') and g['ma'] and (g['tai_nguyen'].isdigit() or g.get('ngon') == 'en') for g in CC.GIONG)
 
 
 @pytest.mark.parametrize('tep', ['anime/vai.js', 'anime/may.js', 'anime/ghep_vai.js', 'tong_tai/may.js', 'ke_chuyen/may_dien.js'])
@@ -52,7 +52,7 @@ def ghi(p):
 
 
 def test_block_film_voices_and_speakers_exist():
-    tep = [t for t in os.listdir(os.path.join(GOC, 'khoi', 'phim')) if t.endswith('.js')]
+    tep = [t for t in os.listdir(os.path.join(GOC, 'khoi', 'phim')) if t.endswith('.js') and t != 'kich_ban.js']      # kich_ban.js picks its voices from the script
     assert tep
     for t in tep:
         s = doc('khoi', 'phim', t)
@@ -100,3 +100,8 @@ def test_no_previous_owner_branding():
             if t.endswith(('.js', '.mjs', '.cjs', '.html', '.py', '.json', '.txt', '.md', '.yml', '.toml', '.bat')) and t != 'CLAUDE.md' and cam.search(doc(d, t)):
                 dinh.append(t)
     assert not dinh
+
+
+def test_script_film_voices_exist():
+    s = doc('khoi', 'kich_ban.js'); khoi = re.search(r"const GIONG = \{(.+?)\n\};", s, re.S).group(1)
+    ten = set(re.findall(r"'([^']+)'", khoi)); assert len(ten) > 12 and ten <= TEN, ten - TEN

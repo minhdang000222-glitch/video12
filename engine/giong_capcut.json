@@ -23,5 +23,15 @@
  {"ten": "Hà My", "mo_ta": "Nữ, review sôi nổi", "gioi": "nu", "ma": "multi_female_richgirl_uranus_bigtts", "tai_nguyen": "7637460351541447956"},
  {"ten": "Khánh Vy", "mo_ta": "Nữ, review phim", "gioi": "nu", "ma": "multi_female_stokie_uranus_bigtts", "tai_nguyen": "7637456729696996628"},
  {"ten": "Thảo Tiên", "mo_ta": "Nữ trẻ, năng động", "gioi": "nu", "ma": "multi_female_kiwi_uranus_bigtts", "tai_nguyen": "7637457995882089749"},
- {"ten": "Gia Hân", "mo_ta": "Nữ trẻ, trong trẻo", "gioi": "nu", "ma": "multi_female_peiqi_uranus_bigtts", "tai_nguyen": "7637458789033151751"}
+ {"ten": "Gia Hân", "mo_ta": "Nữ trẻ, trong trẻo", "gioi": "nu", "ma": "multi_female_peiqi_uranus_bigtts", "tai_nguyen": "7637458789033151751"},
+  {"ten": "Jake", "mo_ta": "Nam trẻ, tiếng Anh", "gioi": "nam", "ma": "en_us_006", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "Ryan", "mo_ta": "Nam, tiếng Anh", "gioi": "nam", "ma": "BV504_streaming", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "Henry", "mo_ta": "Nam trầm, tiếng Anh", "gioi": "nam", "ma": "BV516_streaming", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "George", "mo_ta": "Nam già, tiếng Anh", "gioi": "nam", "ma": "en_male_narration", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "Chloe", "mo_ta": "Nữ trẻ, tiếng Anh", "gioi": "nu", "ma": "BV503_streaming", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "Emma", "mo_ta": "Nữ, tiếng Anh", "gioi": "nu", "ma": "en_us_001", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "Grace", "mo_ta": "Nữ chín chắn, tiếng Anh", "gioi": "nu", "ma": "BV502_streaming", "tai_nguyen": "", "ngon": "en"},
+  {"ten": "Jake cao", "mo_ta": "Bé trai, tiếng Anh", "gioi": "nam", "ma": "en_us_006", "tai_nguyen": "", "ngon": "en", "cao": 3},
+  {"ten": "Chloe cao", "mo_ta": "Bé gái, tiếng Anh", "gioi": "nu", "ma": "BV503_streaming", "tai_nguyen": "", "ngon": "en", "cao": 3},
+  {"ten": "Grace già", "mo_ta": "Bà, tiếng Anh", "gioi": "nu", "ma": "BV502_streaming", "tai_nguyen": "", "ngon": "en", "cao": -2, "nhip": 0.94}
 ]

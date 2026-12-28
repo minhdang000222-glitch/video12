@@ -5,17 +5,19 @@ import { RenderPass } from './three/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from './three/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from './three/jsm/postprocessing/OutputPass.js';
 const W = 1080, H = 1920;
+// Drawing cost, from the page address: s = size of the 3D picture, m = edge smoothing samples, ao = soft contact shade, b = shadow map size. Defaults are for a graphics card.
+const CO = new URLSearchParams(location.search), so = (k, d) => CO.has(k) ? +CO.get(k) : d, TL3 = so('s', 1), MAU_ = so('m', 4), AO_ = so('ao', 1), W3 = Math.round(W * TL3 / 2) * 2, H3 = Math.round(H * TL3 / 2) * 2; window.BONG = so('b', 4096);
 const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-R.setPixelRatio(1); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
+R.setPixelRatio(1); R.setSize(W3, H3, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
 const cam = new THREE.PerspectiveCamera(40, W / H, .1, 400), rong = new THREE.Scene();
-const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 })), rp = new RenderPass(rong, cam), ao = new GTAOPass(rong, cam, W, H);
-ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16 }); ao.blendIntensity = .9;
-comp.addPass(rp); comp.addPass(ao); comp.addPass(new OutputPass());
+const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W3, H3, { type: THREE.HalfFloatType, samples: MAU_ })), rp = new RenderPass(rong, cam), ao = AO_ ? new GTAOPass(rong, cam, W3, H3) : null;
+if (ao) { ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16 }); ao.blendIntensity = .9; }
+comp.addPass(rp); if (ao) comp.addPass(ao); comp.addPass(new OutputPass());
 const C = document.createElement('canvas'); C.width = W; C.height = H; document.body.append(C); const g = C.getContext('2d', { alpha: false });
 let P, TL, ENV = [], dangDung = -1, canh = null;
 const sach = s => s.replace(/\*/g, '');
 
-window.nap = async ten => { await document.fonts.load('800 40px Mont', 'Ắ'); await document.fonts.load('900 40px Mont', 'Ắ'); P = (await import(`./phim/${ten}.js`)).default; return { ten: P.ten, nhac: P.nhac, loi: P.doan.filter(d => d.loi).map(d => ({ loi: d.doc || sach(d.loi), giong: P.giong[d.ai || 'toi'], ai: d.ai || 'toi' })) }; };
+window.nap = async ten => { await document.fonts.load('800 40px Mont', 'Ắ'); await document.fonts.load('900 40px Mont', 'Ắ'); P = (await import(`./phim/${ten}.js`)).default; return { ten: P.ten, ngon: P.ngon || 'vi', nhac: P.nhac, bao: P.bao || [], bai: P.bai || '', loi: P.doan.filter(d => d.loi).map(d => ({ loi: d.doc || sach(d.loi), giong: P.giong[d.ai || 'toi'], ai: d.ai || 'toi' })) }; };
 
 // dai: seconds of each spoken line; nhip: where each line has sound, for caption timing
 window.xep = (dai, nhip = []) => {
@@ -48,16 +50,17 @@ window.veKhung = t => {
   let i = TL.shots.findIndex(s => t < s.t1 - 1e-6); if (i < 0) i = TL.shots.length - 1; dung(i); const S = TL.shots[i], c = S.c, tt = Math.max(0, t - S.t0), D = S.t1 - S.t0, u = kep(tt / D), noi = ENV[Math.floor(t * 60)] || 0;
   const q = c.em === 0 ? u : em(u), m = c.may, l = (a, b) => a.map((x, k) => x + ((b || a)[k] - x) * q), p = l(m[0], m[2]), n = l(m[1], m[3]); cam.fov = c.fov ? (Array.isArray(c.fov) ? c.fov[0] + (c.fov[1] - c.fov[0]) * q : c.fov) : 40; cam.updateProjectionMatrix();
   const rung = (c.rung?.(tt, u) || 0); cam.position.set(p[0] + nh(t, 1) * .02 + Math.sin(t * 71) * rung, p[1] + nh(t, 2) * .02 + Math.cos(t * 83) * rung, p[2]); cam.lookAt(n[0], n[1], n[2]); cam.rotation.z += c.nghieng || 0;
-  canh.ve?.({ t: tt, u, D, noi: S.ai === c.noiBoi || c.noiBoi === true ? noi : 0, gio: t }); rp.scene = ao.scene = canh.s; comp.render(); g.drawImage(R.domElement, 0, 0); phu(t, S, u, tt); return C;
+  canh.ve?.({ t: tt, u, D, noi: S.ai === c.noiBoi || c.noiBoi === true ? noi : 0, gio: t }); rp.scene = canh.s; if (ao) ao.scene = canh.s; comp.render(); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, W, H); phu(t, S, u, tt); return C;
 };
 function phu(t, S, u, tt) {
   const v = g.createRadialGradient(W / 2, H * .46, H * .32, W / 2, H * .46, H * .68); v.addColorStop(0, 'rgba(20,8,16,0)'); v.addColorStop(1, 'rgba(20,8,16,.42)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   if (S.c.troi === 'xua') { g.globalCompositeOperation = 'color'; g.fillStyle = 'rgba(176,128,62,.62)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
   if (S.c.dem) { const [a, b, nhan, mau, q0 = 0, q1 = 1] = S.c.dem, k = kep((u - q0) / (q1 - q0)), x = Math.round(a + (b - a) * k ** 3), to = k >= 1 ? 1 + .06 * Math.exp(-(u - q1) * 12) : 1; if (u >= q0) { g.save(); g.translate(W / 2, 330); g.scale(to, to); g.fillStyle = 'rgba(24,20,34,.86)'; g.beginPath(); g.roundRect(-430, -130, 860, 260, 36); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = mau; g.font = '900 138px Mont'; g.fillText(x.toLocaleString('vi-VN'), 0, -30); g.fillStyle = '#fff'; g.font = '800 58px Mont'; g.fillText(nhan, 0, 76); g.restore(); } }
-  if (S.c.tieuDe) { g.save(); g.textAlign = 'center'; g.lineJoin = 'round'; S.c.tieuDe.forEach(([s, m], i) => { g.font = '900 104px Mont'; g.lineWidth = 22; g.strokeStyle = '#1c1218'; g.strokeText(s, W / 2, 250 + i * 122); g.fillStyle = m; g.fillText(s, W / 2, 250 + i * 122); }); g.restore(); }
+  if (S.c.tieuDe) { g.save(); g.textAlign = 'center'; g.lineJoin = 'round'; S.c.tieuDe.forEach(([s, m], i) => { let c = 104; do g.font = `900 ${c}px Mont`; while (g.measureText(s).width > 980 && (c -= 4) > 40); g.lineWidth = 22; g.strokeStyle = '#1c1218'; g.strokeText(s, W / 2, 250 + i * 122); g.fillStyle = m; g.fillText(s, W / 2, 250 + i * 122); }); g.restore(); }
   const x = TL.chu.find(x => t >= x.t0 && t < x.t1); if (!x) return; const k = kep((t - x.t0) / .1), to = .82 + .18 * (1 - (1 - k) ** 3); g.save(); g.translate(W / 2, 1330); g.scale(to, to); g.font = '900 84px Mont'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round'; const ds = x.q.map(z => z.s.replace(/[.,!?:]+$/, '')), sp = 24, rg = ds.map(s => g.measureText(s).width), tg = rg.reduce((a, b) => a + b, 0) + sp * (ds.length - 1); let X = -tg / 2;
   ds.forEach((s, i) => { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 6; g.lineWidth = 18; g.strokeStyle = '#17101a'; g.strokeText(s, X, 0); g.shadowColor = 'transparent'; g.fillStyle = x.q[i].m ? '#ff4a3d' : '#fff'; g.fillText(s, X, 0); X += rg[i] + sp; }); g.restore();
 }
 window.anhKhung = (t, q = .93) => veKhung(t).toDataURL('image/jpeg', q);
 window.cacCanh = () => TL.shots.map(s => [s.t0, s.t1]);
+window.biaKhung = q => { const s = TL.shots[0]; return anhKhung(s.t0 + (s.t1 - s.t0) * .6, q); };
 window.san = 1;

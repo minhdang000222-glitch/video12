@@ -1,0 +1,56 @@
+"""The block-film script reader (khoi/doc_kb.js), run in node."""
+import json, os, shutil, subprocess
+
+import pytest
+
+GOC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'khoi')
+pytestmark = pytest.mark.skipif(not shutil.which('node'), reason='needs node')
+
+
+def doc(script, tmp_path):
+    shutil.copy(os.path.join(GOC, 'doc_kb.js'), tmp_path / 'doc_kb.mjs')
+    (tmp_path / 'chay.mjs').write_text("import{docKichBan}from'./doc_kb.mjs';import fs from'fs';console.log(JSON.stringify(docKichBan(fs.readFileSync(0,'utf8'))))", encoding='utf-8')
+    r = subprocess.run(['node', str(tmp_path / 'chay.mjs')], input=script, capture_output=True, encoding='utf-8', timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_vietnamese(tmp_path):
+    k = doc('''TÊN: Thử
+KHUNG: MỘT | HAI
+VAI: Tôi = cậu bé; Mẹ = mẹ áo tím
+CẢNH: lớp học "LỚP 9B", đêm, mưa
+KỂ: Câu một. | Tôi (cười, vẫy tay, số đỏ 3>2>1, cầm lá thư); đám đông (bay, số khác nhau)
+Mẹ (buồn, chữ "NÓI DỐI, HẢ"): Về ăn cơm: nhanh! | Tôi (đi lùi)
+KỂ: Câu ba. | HÌNH: cái lọ (3 TỪ)
+KẾT: Hết. | VÀO: Tôi (sợ, chạy)
+BÀI ĐĂNG:
+KỂ: không đọc dòng này''', tmp_path)
+    a, b, c, d = k['doan']
+    assert k['ngon'] == 'vi' and k['khung'] == ['MỘT', 'HAI'] and k['keBoi'] == 'Tôi' and not k['bao'] and 'không đọc' in k['bai']
+    assert a['noi']['ten'] == 'lớp học' and a['noi']['bien'] == 'LỚP 9B' and a['noi']['troi'] == 'dem' and a['noi']['roi'] == 'mua'
+    p = a['nguoi'][0]
+    assert p['mat'] == 'cuoi' and p['cu'] == ['vay'] and p['chu'] == ['3', '2', '1'] and p['mauChu'] and p['cam'] == 'lá thư'
+    assert a['dam']['hieu'] == ['bay'] and a['dam']['chu'] == ['?']
+    assert b['ai'] == 'Mẹ' and b['loi'] == 'Về ăn cơm: nhanh!' and b['nguoi'][0]['noi'] and b['nguoi'][0]['chu'] == ['NÓI DỐI, HẢ'] and b['nguoi'][1]['cu'] == ['lui']
+    assert c['vat'] == {'ten': 'cái lọ', 'chu': '3 TỪ'}
+    assert d['nguoi'][0]['ai'] == 'Tôi' and 'vao' in d['nguoi'][0]['cu'] and 'chay' in d['nguoi'][0]['cu'] and d['ket']
+
+
+def test_english(tmp_path):
+    k = doc('''TITLE: Try
+CAST: I = teenage boy; Mr. Lane = old man
+SCENE: school, morning
+SAY: One. | I (scared, running, number 7); crowd (floating, sign "LIAR")
+Mr. Lane (smug, talking, hands on hips): Two: words. | I (covering mouth)
+SAY: Three. | Stranger (cold)
+END: Four.''', tmp_path)
+    a, b, c, d = k['doan']
+    assert k['ngon'] == 'en' and a['nguoi'][0]['mat'] == 'so' and a['nguoi'][0]['cu'] == ['chay'] and a['nguoi'][0]['chu'] == ['7'] and a['dam']['chu'] == ['LIAR']
+    assert b['ai'] == 'Mr. Lane' and b['loi'] == 'Two: words.' and b['nguoi'][0]['mat'] == 'venh' and b['nguoi'][0]['cu'] == ['chongnanh'] and b['nguoi'][1]['cu'] == ['chemieng']
+    assert 'Stranger' in k['bao'][0] and d['nguoi'] == []
+
+
+def test_words_do_not_match_inside_other_words(tmp_path):
+    p = doc('TÊN: x\nVAI: Tôi = x\nKỂ: a | Tôi (bày trò, công bằng, ôm đầu)', tmp_path)['doan'][0]['nguoi'][0]
+    assert p['hieu'] == [] and 'omdau' in p['cu']

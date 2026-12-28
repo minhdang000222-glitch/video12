@@ -28,6 +28,7 @@ def sach(t, rx, mp):
     t = t.replace('…', ', ').replace('...', ', ').replace('–', ', ').replace('—', ', ').replace('&', ' và ')
     t = re.sub(r'["“”\[\]{}<>#|_~^@*()]', ' ', t); t = re.sub(r'\s*,\s*([.!?])', r'\1', t)
     return re.sub(r'\s+', ' ', re.sub(r'(\s*,\s*){2,}', ', ', t)).strip(' ,')
+def sach_en(t): return re.sub(r'\s+', ' ', re.sub(r'["“”\[\]{}<>#|_~^@*()]', ' ', t.replace('…', ', ').replace('...', ', ').replace('–', ', ').replace('—', ', '))).strip(' ,')
 def doc_giong(loi, work):
     """Đọc từng câu bằng giọng CapCut (engine/capcut_tts.py). CapCut đọc một câu lúc nào cũng như nhau nên chỉ cần một lượt."""
     rx, mp = phat_am(); ra = []
@@ -37,7 +38,7 @@ def doc_giong(loi, work):
             ra.append((np.sin(2 * np.pi * 170 * t) * .12 * np.abs(np.sin(t * 13))).astype(np.float32))
         return ra, []
     import capcut_tts as CC
-    viec = [(sach(l['loi'], rx, mp), CC.tim_giong(l['giong']), os.path.join(work, f'g{i:03d}.wav')) for i, l in enumerate(loi)]; loi_doc = {}
+    viec = [(sach_en(l['loi']) if CC.tim_giong(l['giong']).get('ngon') == 'en' else sach(l['loi'], rx, mp), CC.tim_giong(l['giong']), os.path.join(work, f'g{i:03d}.wav')) for i, l in enumerate(loi)]; loi_doc = {}
     def xong(i, e):
         log(f"  giọng {i + 1}/{len(loi)} {viec[i][1]['ten']}: {viec[i][0][:50]}" if e is None else f'  lỗi giọng {i + 1}: {e}')
     for luot in range(2):                                               # câu hỏng vì mạng: đọc lại một lượt
