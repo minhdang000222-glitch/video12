@@ -150,7 +150,7 @@ ke_chuyen/            phim người que; dung_phim.py có phần giọng đọc 
 engine/               video vẽ tay, kho hình, nhạc, từ điển phát âm (phat_am.json)
   capcut_tts.py         giọng đọc CapCut  giong_capcut.json     danh sách giọng
 khoi/                 phim khối 3D
-  nguoi.js              nhân vật: dáng khối, mặt, quần áo, tóc, mũ
+  nguoi.js              nhân vật: dáng khối, mắt có mống và mí, quần áo có đường chỉ, tóc từng lọn, mũ
   doc_kb.js             đọc kịch bản chữ (TÊN/TITLE, KỂ/SAY…)
   kich_ban.js           kịch bản chữ thành cảnh: nhân vật, cử chỉ, máy quay
   noi.js                nơi chốn, đồ vật, bảng số trên đầu, mưa tuyết

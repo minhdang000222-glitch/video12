@@ -25,7 +25,7 @@ env:
   GIT_HTTP_LOW_SPEED_TIME: 20
   # máy dựng không có card đồ họa: bỏ lớp bóng khe (chậm gấp hai đến ba lần), 24 hình mỗi giây. Vulkan của Mesa vẽ một hình 0,3 đến 0,8 giây (đo 28/12/2026)
   VE3D: ${{ inputs.ve3d }}
-  PHIM_FPS: "24"
+  PHIM_FPS: "30"
   SO_KHUC: ${{ inputs.so_khuc }}
 
 jobs:
