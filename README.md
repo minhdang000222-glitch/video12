@@ -154,6 +154,8 @@ khoi/                 phim khối 3D
   doc_kb.js             đọc kịch bản chữ (TÊN/TITLE, KỂ/SAY…)
   kich_ban.js           kịch bản chữ thành cảnh: nhân vật, cử chỉ, máy quay
   noi.js                nơi chốn, đồ vật, bảng số trên đầu, mưa tuyết
+  nhan_vat.js           nhân vật chính cố định (Tôm / Tom): tóc, mặt, tai nghe, giọng; kịch bản chỉ đổi quần áo
+  hieu_ung.js           gạch chữ, nước, lửa, khói, pha lê, đốm sáng (viết trong kịch bản: CÓ: …)
   the_gioi.js           con vật, nhà, cổng, đồ vật, ánh sáng
   may.js                máy quay, chữ     phim/                 mỗi phim một tệp
   lam_phim.py           lồng tiếng, xuất video; --xem để xem thử từng cảnh
@@ -178,7 +180,7 @@ Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồ
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
 
-**Phim khối 3D từ kịch bản chữ:** ghi `{"script": "…"}` vào `job.json` rồi chạy `python khoi/lam_phim.py job.json <thư mục ra>`, hoặc gửi lên GitHub bằng `khoi.yml`. Mẫu kịch bản: `tests/test_kich_ban_khoi.py`.
+**Phim khối 3D từ kịch bản chữ:** ghi `{"script": "…"}` vào `job.json` rồi chạy `python khoi/lam_phim.py job.json <thư mục ra>`, hoặc gửi lên GitHub bằng `khoi.yml`. Mẫu kịch bản: `tests/test_kich_ban_khoi.py`. Vai viết `Tôi = Tôm, đồng phục đội … màu vàng` thì ra đúng nhân vật Tôm. Xem mặt Tôm: `python khoi/lam_phim.py --xem nhan_vat <thư mục ra>`.
 
 **Phim khối 3D viết tay:** chép `khoi/phim/di_lui.js` thành tên khác rồi sửa. Mỗi câu trong `doan` có lời đọc (`loi`) và các cảnh (`canh`: vị trí máy quay, tiếng động, nhân vật). Từ bọc trong `*dấu sao*` hiện màu đỏ. Xem thử không cần giọng: `python khoi/lam_phim.py --xem <tên> <thư mục ra>`.
 

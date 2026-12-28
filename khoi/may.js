@@ -8,7 +8,7 @@ const W = 1080, H = 1920;
 // Drawing cost, from the page address: s = size of the 3D picture, m = edge smoothing samples, ao = soft contact shade, b = shadow map size. Defaults are for a graphics card.
 const CO = new URLSearchParams(location.search), so = (k, d) => CO.has(k) ? +CO.get(k) : d, TL3 = so('s', 1), MAU_ = so('m', 4), AO_ = so('ao', 1), W3 = Math.round(W * TL3 / 2) * 2, H3 = Math.round(H * TL3 / 2) * 2; window.BONG = so('b', 4096);
 const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-R.setPixelRatio(1); R.setSize(W3, H3, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
+window.R_ = R; R.setPixelRatio(1); R.setSize(W3, H3, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
 const cam = new THREE.PerspectiveCamera(40, W / H, .1, 400), rong = new THREE.Scene();
 const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W3, H3, { type: THREE.HalfFloatType, samples: MAU_ })), rp = new RenderPass(rong, cam), ao = AO_ ? new GTAOPass(rong, cam, W3, H3) : null;
 if (ao) { ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16 }); ao.blendIntensity = .9; }
@@ -59,7 +59,7 @@ window.veKhung = t => {
   let i = TL.shots.findIndex(s => t < s.t1 - 1e-6); if (i < 0) i = TL.shots.length - 1; dung(i); const S = TL.shots[i], c = S.c, tt = Math.max(0, t - S.t0), D = S.t1 - S.t0, u = kep(tt / D), noi = ENV[Math.floor(t * 60)] || 0;
   const q = c.em === 0 ? u : em(u), m = c.may, l = (a, b) => a.map((x, k) => x + ((b || a)[k] - x) * q), p = l(m[0], m[2]), n = l(m[1], m[3]); cam.fov = c.fov ? (Array.isArray(c.fov) ? c.fov[0] + (c.fov[1] - c.fov[0]) * q : c.fov) : 40; cam.updateProjectionMatrix();
   const rung = (c.rung?.(tt, u) || 0); cam.position.set(p[0] + nh(t, 1) * .02 + Math.sin(t * 71) * rung, p[1] + nh(t, 2) * .02 + Math.cos(t * 83) * rung, p[2]); cam.lookAt(n[0], n[1], n[2]); cam.rotation.z += c.nghieng || 0;
-  canh.ve?.({ t: tt, u, D, noi: S.ai === c.noiBoi || c.noiBoi === true ? noi : 0, gio: t }); rp.scene = canh.s; if (ao) ao.scene = canh.s; comp.render(); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, W, H); mauPhim(/dem/.test(c.troi)); const qv = c.quet && tt < .16 ? 1 - tt / .16 : S.t1 - t < .1 && TL.shots[i + 1]?.c.quet ? 1 - (S.t1 - t) / .1 : 0; if (qv > .04) quet(qv, c.quet === 2); phu(t, S, u, tt); return C;
+  canh.ve?.({ t: tt, u, D, noi: S.ai === c.noiBoi || c.noiBoi === true ? noi : 0, gio: t }); rp.scene = canh.s; if (ao) ao.scene = canh.s; comp.render(); g.imageSmoothingQuality = 'high'; g.fillStyle = '#ff00ff'; g.fillRect(0, 0, W, H); g.drawImage(R.domElement, 0, 0, W, H); if (window.THU_TRONG-- > 0 || R.getContext().isContextLost() || [[9, 9], [W >> 1, H >> 1], [W - 9, H - 9]].every(([x, y]) => { const d = g.getImageData(x, y, 1, 1).data; return d[0] === 255 && !d[1] && d[2] === 255; })) throw Error('HINH_TRONG'); mauPhim(/dem/.test(c.troi)); const qv = c.quet && tt < .16 ? 1 - tt / .16 : S.t1 - t < .1 && TL.shots[i + 1]?.c.quet ? 1 - (S.t1 - t) / .1 : 0; if (qv > .04) quet(qv, c.quet === 2); phu(t, S, u, tt); return C;
 };
 function phu(t, S, u, tt) {
   const v = g.createRadialGradient(W / 2, H * .46, H * .32, W / 2, H * .46, H * .68); v.addColorStop(0, 'rgba(20,8,16,0)'); v.addColorStop(1, 'rgba(20,8,16,.34)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -69,7 +69,9 @@ function phu(t, S, u, tt) {
   const x = TL.chu.find(x => t >= x.t0 && t < x.t1); if (!x) return; const k = kep((t - x.t0) / .1), to = .82 + .18 * (1 - (1 - k) ** 3); g.save(); g.translate(W / 2, 1330); g.scale(to, to); g.font = '900 78px Mont'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round'; const ds = x.q.map(z => z.s.replace(/[.,!?:]+$/, '')), sp = 24, rg = ds.map(s => g.measureText(s).width), tg = rg.reduce((a, b) => a + b, 0) + sp * (ds.length - 1); let X = -tg / 2;
   ds.forEach((s, i) => { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 14; g.shadowOffsetY = 6; g.lineWidth = 18; g.strokeStyle = '#17101a'; g.strokeText(s, X, 0); g.shadowColor = 'transparent'; g.fillStyle = x.q[i].m ? '#ff4a3d' : '#fff'; g.fillText(s, X, 0); X += rg[i] + sp; }); g.restore();
 }
-window.anhKhung = (t, q = .93) => veKhung(t).toDataURL('image/jpeg', q);
+// Without a graphics card the 3D context is sometimes lost for a moment and gives empty pictures. An empty picture never goes into a film: wait, build the shot again, draw again.
+window.MAT_HINH = 0;
+window.anhKhung = async (t, q = .93) => { for (let k = 0; ; k++) try { return veKhung(t).toDataURL('image/jpeg', q); } catch (e) { if (e.message !== 'HINH_TRONG' || k > 80) throw e; window.MAT_HINH++; await new Promise(r => setTimeout(r, 250)); if (!R.getContext().isContextLost()) dangDung = -1; } };
 window.cacCanh = () => TL.shots.map(s => [s.t0, s.t1]);
 window.biaKhung = q => { const s = TL.shots[0]; return anhKhung(s.t0 + (s.t1 - s.t0) * .6, q); };
 window.san = 1;

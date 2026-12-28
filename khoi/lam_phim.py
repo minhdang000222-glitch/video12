@@ -41,7 +41,7 @@ if VIEC not in ('--phan', '--ghep'):
 
 
 def mo(p):
-    a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; bo = os.environ.get('BO_VE'); mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
+    a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb', '--disable-gpu-watchdog']; bo = os.environ.get('BO_VE'); mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
     if bo == 'egl': a += ['--use-angle=gl-egl', '--disable-accelerated-2d-canvas']; mt['LIBGL_ALWAYS_SOFTWARE'] = '1'
     elif mesa and bo != 'phan_mem': a += ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--disable-accelerated-2d-canvas']; mt.update(VK_ICD_FILENAMES=mesa[0], VK_DRIVER_FILES=mesa[0])
     elif os.name == 'nt' and bo == 'd3d11': a += ['--use-angle=d3d11']
@@ -103,7 +103,7 @@ def phan(tam, k):
         for i in range(a, c):
             f.stdin.write(base64.b64decode(pg.evaluate('t=>anhKhung(t,.95)', i / fps).split(',')[1])); nhip[:] = [time.time(), 90]
             if (i - a) % 60 == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
-        nhip[:] = [time.time(), 150]; f.stdin.close(); assert f.wait() == 0 and not loi, loi; b.close()
+        nhip[:] = [time.time(), 150]; trong = pg.evaluate('MAT_HINH'); trong and log(f'khúc {k}: {trong} lần hình trống, đã vẽ lại'); f.stdin.close(); assert f.wait() == 0 and not loi, loi; b.close()
     os.replace(ra + '.t.mp4', ra); log(f'khúc {k}: xong {c - a} hình ({time.time() - t0:.0f}s)')
 
 
