@@ -67,3 +67,12 @@ def test_the_lead_is_recognised_by_name(tmp_path):
     (tmp_path / 'c.mjs').write_text("import{timNhanVat as t}from'./nv.mjs';console.log(JSON.stringify([t('Tôi','Tôm, áo mưa vàng')?.vi,t('I','Tom, yellow raincoat')?.en,t('Tôi','cậu bé tóc rối'),t('Mẹ','mẹ, bán tôm')]))", encoding='utf-8')
     r = subprocess.run(['node', str(tmp_path / 'c.mjs')], capture_output=True, encoding='utf-8', timeout=30)
     assert json.loads(r.stdout) == ['Tôm', 'Tom', None, None], r.stderr
+
+
+def test_shirt_colour_is_not_read_from_inside_another_word(tmp_path):
+    """ "cô giáo tóc đen" contains "áo tóc đen": the teacher used to get a black dress """
+    s = open(os.path.join(GOC, 'kich_ban.js'), encoding='utf-8').read()
+    lay = [next(l for l in s.split('\n') if l.startswith(f'const {ten} =')) for ten in ('MAU', 'DS', 'mauCua')]
+    (tmp_path / 'm.mjs').write_text('\n'.join(lay) + "\nconst d=' cô giáo tóc đen áo đỏ kính ';console.log(mauCua(d,'áo|váy','shirt')===MAU['đỏ'],mauCua(d,'tóc','hair')===MAU['đen'])", encoding='utf-8')
+    r = subprocess.run(['node', str(tmp_path / 'm.mjs')], capture_output=True, encoding='utf-8', timeout=30)
+    assert r.stdout.split() == ['true', 'true'], r.stdout + r.stderr
