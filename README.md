@@ -15,7 +15,7 @@ Phần mềm chạy trên trình duyệt, biến **một kịch bản chữ** th
 | **Kể chuyện** | Phim người que, phim nền tranh | `ke_chuyen/` |
 | **Vẽ tay** | Bàn tay vẽ từng nét lên bảng, hợp video kiến thức | `engine/` |
 | **Phim hay** | Phim hoạt hình 2D nền tranh | kho riêng, tải về `.phim_hay/` |
-| Chưa có trang, chạy bằng lệnh | Phim khối 3D: người khối, phố 3D, chữ to hai từ một | `khoi/` |
+| Chưa có trang, chạy bằng lệnh | Phim khối 3D: người khối, phố 3D, chữ to hai từ một; viết tay hoặc tự dựng từ kịch bản chữ tiếng Việt, tiếng Anh | `khoi/` |
 
 ![Trang Anime trên máy tính: ba bước nằm cạnh nhau](docs/anh/trang_web.jpg)
 
@@ -151,6 +151,9 @@ engine/               video vẽ tay, kho hình, nhạc, từ điển phát âm 
   capcut_tts.py         giọng đọc CapCut  giong_capcut.json     danh sách giọng
 khoi/                 phim khối 3D
   nguoi.js              nhân vật: dáng khối, mặt, quần áo, tóc, mũ
+  doc_kb.js             đọc kịch bản chữ (TÊN/TITLE, KỂ/SAY…)
+  kich_ban.js           kịch bản chữ thành cảnh: nhân vật, cử chỉ, máy quay
+  noi.js                nơi chốn, đồ vật, bảng số trên đầu, mưa tuyết
   the_gioi.js           con vật, nhà, cổng, đồ vật, ánh sáng
   may.js                máy quay, chữ     phim/                 mỗi phim một tệp
   lam_phim.py           lồng tiếng, xuất video; --xem để xem thử từng cảnh
@@ -175,7 +178,9 @@ Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồ
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
 
-**Phim khối 3D mới:** chép `khoi/phim/di_lui.js` thành tên khác rồi sửa. Mỗi câu trong `doan` có lời đọc (`loi`) và các cảnh (`canh`: vị trí máy quay, tiếng động, nhân vật). Từ bọc trong `*dấu sao*` hiện màu đỏ. Xem thử không cần giọng: `python khoi/lam_phim.py --xem <tên> <thư mục ra>`.
+**Phim khối 3D từ kịch bản chữ:** ghi `{"script": "…"}` vào `job.json` rồi chạy `python khoi/lam_phim.py job.json <thư mục ra>`, hoặc gửi lên GitHub bằng `khoi.yml`. Mẫu kịch bản: `tests/test_kich_ban_khoi.py`.
+
+**Phim khối 3D viết tay:** chép `khoi/phim/di_lui.js` thành tên khác rồi sửa. Mỗi câu trong `doan` có lời đọc (`loi`) và các cảnh (`canh`: vị trí máy quay, tiếng động, nhân vật). Từ bọc trong `*dấu sao*` hiện màu đỏ. Xem thử không cần giọng: `python khoi/lam_phim.py --xem <tên> <thư mục ra>`.
 
 **Vẽ thử:** điện thoại và máy Mac tự vẽ ngay trên trang. Máy tính Windows, Linux thì máy chủ vẽ giúp (`.github/workflows/xem-thu.yml`), vì bộ vẽ 3D làm đơ máy yếu.
 
