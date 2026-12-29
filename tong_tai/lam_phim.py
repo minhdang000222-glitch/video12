@@ -1,7 +1,7 @@
 """Kịch bản chữ -> phim kịch tính.
 python tong_tai/lam_phim.py job.json out          máy dựng trên GitHub (job: script, nhac, nhac_vol, khung)
 python tong_tai/lam_phim.py kich_ban.txt out loi  chỉ ghi lời thoại ra tong_tai/giong_<tên>/loi.json
-python tong_tai/lam_phim.py kich_ban.txt out [xem|ca|doc|ngang]   dùng giọng đã có trong tong_tai/giong_<tên>"""
+python tong_tai/lam_phim.py kich_ban.txt out [xem|ca|doc|ngang]   dùng giọng đã có trong tong_tai/giong_<tên>, thu bằng giọng khác quy tắc thì đọc lại"""
 import base64, io, json, os, re, subprocess, sys, time, unicodedata
 import numpy as np
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
@@ -33,8 +33,8 @@ def lam(job, out, gd=None, che='ca'):
     with sync_playwright() as p:
         br, pg, loi, kb = mo(p, job['script']); D.log('Phim:', kb['ten'], len(kb['loi']), 'câu', 'Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu thoại nào đúng dạng "Tên (nét mặt): lời". Hãy xem kịch bản mẫu.')
-        if gd: giong = [D.doc_wav(f'{gd}/{i:02d}.wav') for i in range(len(kb['loi']))]
-        else: giong, kt = D.doc_giong(kb['loi'], tam)
+        giong = gd and D.giong_san(gd, kb['loi'])
+        if not giong: giong, kt = D.doc_giong(kb['loi'], tam, job)
         if kb['kieu'] == 'ke': giong = [nhanh(x, 1.1) for x in giong]
         D.log(f'Giọng xong sau {time.time() - t0:.0f}s'); dai = [round(len(x) / D.SR, 3) for x in giong]; tl = pg.evaluate('d=>dung(kb,d)', dai)
         w, env = D.tron_tieng(tl, giong, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam); json.dump({'script': job['script'], 'dai': dai, 'env': env}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)

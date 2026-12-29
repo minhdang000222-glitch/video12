@@ -109,7 +109,7 @@ function selectRole(i){
  $('speaker').value=cast[i]
  $('walk').hidden=!catalog.walker[i];$('walk').textContent=name+' kéo vali'
  $('listen').hidden=!vie
- $('hint').textContent='Giọng CapCut.'
+ $('hint').textContent=actor===catalog.teller?'Vai này đọc lời kể nên luôn dùng giọng kể cố định: Minh Quân, hoặc Giọng nam năng động II khi kịch bản tiếng Anh.':'Giọng CapCut.'
  $('audio').pause();$('audio').hidden=true;refresh()
 }
 function insert(t){

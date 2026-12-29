@@ -1,5 +1,5 @@
 """Phim khối 3D (người khối, phố 3D) -> video dọc 1080x1920.
-<phim> là tên phim viết tay trong khoi/phim/ (vd di_lui), hoặc tệp job.json {"script": kịch bản chữ, "giong_ke", "nhac"}.
+<phim> là tên phim viết tay trong khoi/phim/ (vd di_lui), hoặc tệp job.json {"script": kịch bản chữ, "nhac"}.
 python khoi/lam_phim.py <phim> <thư mục ra>              dựng trọn trên một máy
 python khoi/lam_phim.py --xem <phim> <thư mục ra> [a b]  xem.jpg: ba hình của mỗi cảnh, từ cảnh a tới b (không cần giọng)
 python khoi/lam_phim.py --giong <phim> tam               đọc lời, tính giờ -> tam/du_lieu.json, tieng.m4a, bia_doc.jpg, viec.json
@@ -58,7 +58,7 @@ def mo(p):
 
 def nap(pg, phim):
     """phim: a film name, or a job dict with a written script."""
-    if isinstance(phim, dict): pg.evaluate('k=>{window.KICH_BAN=k}', {'script': phim['script'], 'giong_ke': phim.get('giong_ke') or ''})
+    if isinstance(phim, dict): pg.evaluate('k=>{window.KICH_BAN=k}', {'script': phim['script']})
     return pg.evaluate('t=>nap(t)', 'kich_ban' if isinstance(phim, dict) else phim)
 def doc_phim(a): return json.load(open(a, encoding='utf-8')) if a.endswith('.json') else a
 def canh_treo():
@@ -81,7 +81,7 @@ def giong(phim, tam):
     with sync_playwright() as p:
         b, pg, loi = mo(p); kb = nap(pg, phim); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'])
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
-        G, kt = D.doc_giong(kb['loi'], tam); G = [nhanh(x, NHIP) for x in G]; dai = [round(len(x) / D.SR, 3) for x in G]; nhip = [D.nhip_cau(x) for x in G]
+        G, kt = D.doc_giong(kb['loi'], tam, job); G = [nhanh(x, NHIP) for x in G]; dai = [round(len(x) / D.SR, 3) for x in G]; nhip = [D.nhip_cau(x) for x in G]
         tl = pg.evaluate('([d,n])=>xep(d,n)', [dai, nhip]); w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
         pg.evaluate('e=>datEnv(e)', env); open(f'{tam}/bia_doc.jpg', 'wb').write(base64.b64decode(pg.evaluate('biaKhung(.92)').split(',')[1])); b.close(); assert not loi, loi
     subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k', f'{tam}/tieng.m4a'], check=True)

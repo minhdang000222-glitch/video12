@@ -3,8 +3,7 @@
 
 python engine/capcut_tts.py "Xin chào" "Minh Quân" out.wav
 
-Voices live in giong_capcut.json, under the same names VIORA shows. "cao" (semitones) and "nhip" (rate)
-(applied locally) derive extra character voices from a base voice, so a film with many roles does not repeat itself.
+Voices live in giong_capcut.json, under the same names VIORA shows: the only ones any film may use. Who gets which is decided in quy_tac_giong.py.
 Finished lines are cached in .du_lieu/giong, so re-rendering a script does not call CapCut again."""
 import base64, hashlib, json, os, random, secrets, subprocess, sys, threading, time, unicodedata, uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -22,16 +21,20 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 # ------------------------------------------------------------------ voices
 GIONG = json.load(open(os.path.join(HERE, 'giong_capcut.json'), encoding='utf-8'))
 _THEO_TEN = {g['ten'].lower(): g for g in GIONG}
-# Scripts written for the old VieNeu voices keep working: same gender, similar age.
+# Voices that are no longer used, by name or CapCut code: scripts that still name them get the nearest voice of the pool.
 TEN_CU = {
-    'Hải Đăng': 'Minh Quân', 'Quốc Tuấn': 'Anh Dũng trẻ', 'Phạm Tuyên': 'Minh Quân trầm', 'Xuân Vĩnh': 'Anh Dũng già',
-    'Thiện Minh': 'Anh Dũng', 'Thanh Bình': 'Minh Quân trầm', 'Minh Đức': 'Anh Dũng', 'Thiền Tâm Đức': 'Anh Dũng',
-    'Adam bựa': 'Hoàng Khôi', 'Adam': 'Minh Quân', 'Quang Sơn': 'Minh Quân trầm', 'Thái Sơn': 'Anh Dũng',
-    'Minh Triết': 'Anh Dũng', 'Đức Trí': 'Anh Dũng già', 'Đoan Trang': 'Thanh Mai trầm', 'Ngọc Huyền': 'Ngọc Trâm',
+    'Hải Đăng': 'Minh Quân', 'Quốc Tuấn': 'Minh Quân', 'Phạm Tuyên': 'Anh Dũng', 'Xuân Vĩnh': 'Anh Dũng',
+    'Thiện Minh': 'Anh Dũng', 'Thanh Bình': 'Anh Dũng', 'Minh Đức': 'Anh Dũng', 'Thiền Tâm Đức': 'Anh Dũng',
+    'Adam bựa': 'Minh Quân', 'Adam': 'Minh Quân', 'Quang Sơn': 'Anh Dũng', 'Thái Sơn': 'Anh Dũng',
+    'Minh Triết': 'Anh Dũng', 'Đức Trí': 'Anh Dũng', 'Đoan Trang': 'Thanh Mai', 'Ngọc Huyền': 'Ngọc Hân',
     'Trúc Ly': 'Ngọc Hân', 'Ngọc Linh': 'Thu Hương', 'Mai Anh': 'Thanh Mai', 'Ngọc Trân': 'Ngọc Hân',
-    'Thùy Dung': 'Thanh Mai', 'Thục Đoan': 'Thu Hương', 'Mỹ Duyên': 'Ngọc Trâm', 'Kim Thanh': 'Thanh Mai trầm',
+    'Thùy Dung': 'Thanh Mai', 'Thục Đoan': 'Thu Hương', 'Mỹ Duyên': 'Ngọc Hân', 'Kim Thanh': 'Thanh Mai',
+    'Bé Bông': 'Ngọc Hân', 'Ngọc Trâm': 'Ngọc Hân', 'BV421_vivn_streaming': 'Ngọc Hân', 'Hoàng Khôi': 'Minh Quân', 'Bá Vương': 'Anh Dũng', 'Robot AI': 'Minh Quân',
+    'Ánh Dương': 'Ngọc Hân', 'Diệu Linh': 'Thu Hương', 'Quỳnh Anh': 'Thu Hương', 'Phương Thảo': 'Thu Hương', 'Bảo Ngọc': 'Thanh Mai',
+    'Hà My': 'Ngọc Hân', 'Khánh Vy': 'Thu Hương', 'Thảo Tiên': 'Ngọc Hân', 'Gia Hân': 'Ngọc Hân',
+    'Ryan': 'Jake', 'BV504_streaming': 'Jake', 'Henry': 'Dorian', 'BV516_streaming': 'Dorian', 'George': 'Dorian', 'en_male_narration': 'Dorian',
 }
-_CU = {k.lower(): v for k, v in TEN_CU.items()}
+_KHOA_GIONG = {**{k.lower(): _THEO_TEN[v.lower()] for k, v in TEN_CU.items()}, **{g['ma'].lower(): g for g in GIONG}, **_THEO_TEN}
 
 
 def nhan(g):
@@ -39,22 +42,18 @@ def nhan(g):
     return f"{g['ten']} - {g['mo_ta']}"
 
 
-def tim_giong(ten, mac_dinh='Anh Dũng'):
+def tra_giong(ten):
+    """The pool voice for a name, a label or a CapCut code (old ones too), or None when nothing is close."""
     s = unicodedata.normalize('NFC', str(ten or '')).strip().lower()
-    if s in ('auto:nu', 'auto:nữ'):
-        return _THEO_TEN['ngọc trâm']
     if s.startswith('auto:'):
-        return _THEO_TEN['minh quân']
-    if s in _THEO_TEN:
-        return _THEO_TEN[s]
-    for g in GIONG:
-        if s in (nhan(g).lower(), g['ma'].lower()):
-            return g
-    if s in _CU:
-        return _THEO_TEN[_CU[s].lower()]
-    # Longest name wins, so "Minh Quân trầm" is never read as "Minh Quân".
-    khop = [(len(k), v) for k, v in [*((k, k) for k in _THEO_TEN), *((k, v.lower()) for k, v in _CU.items())] if s and k in s]
-    return _THEO_TEN[max(khop)[1]] if khop else _THEO_TEN[mac_dinh.lower()]
+        return _THEO_TEN['ngọc hân' if s in ('auto:nu', 'auto:nữ') else 'minh quân']
+    # Longest name wins, so "Minh Quân cao" is Minh Quân and "BV075_streaming_x_dsp" is BV075_streaming.
+    khop = [(len(k), k, g) for k, g in _KHOA_GIONG.items() if k in s]
+    return max(khop, key=lambda x: x[:2])[2] if khop else None
+
+
+def tim_giong(ten, mac_dinh='Minh Quân'):
+    return tra_giong(ten) or _THEO_TEN[mac_dinh.lower()]
 
 
 # ------------------------------------------------------------------ request signing (same as VIORA)
@@ -250,7 +249,7 @@ def _tai(url, f):
 
 def doc(chu, giong, ra, han_giay=120):
     """Read one line into a mono 44.1 kHz WAV file."""
-    g = giong if isinstance(giong, dict) else tim_giong(giong)
+    g = tim_giong(giong['ma'] if isinstance(giong, dict) else giong)      # last gate: nothing outside the pool is ever sent
     chu = ''.join(c for c in unicodedata.normalize('NFC', chu) if unicodedata.category(c) != 'Cf').strip()
     if not any(c.isalnum() for c in chu):
         raise LoiNoiDung('Câu rỗng, không có gì để đọc.')

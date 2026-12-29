@@ -14,7 +14,7 @@ def ec():
 D.tieng = lambda ten: ec() if ten == 'ec' else goc(ten)
 tap, out = sys.argv[1:3]; xem = len(sys.argv) > 3; os.makedirs(out, exist_ok=True)
 kb = json.load(open(f'{O}/{tap}.json', encoding='utf-8')); gd = f'{O}/giong_{tap}'
-giong = [D.doc_wav(f'{gd}/{i:02d}.wav') if os.path.exists(f'{gd}/{i:02d}.wav') else (np.sin(np.arange(int(D.SR * len(l['loi'].split()) / 4.2)) * .02) * .15).astype(np.float32) for i, l in enumerate(kb['loi'])]
+giong = D.giong_san(gd, kb['loi']) or D.doc_giong(kb['loi'], out)[0]
 with sync_playwright() as p:
     a = ['--allow-file-access-from-files', '--force-color-profile=srgb']
     try: b = p.chromium.launch(args=a)

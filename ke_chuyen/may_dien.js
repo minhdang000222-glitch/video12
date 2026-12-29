@@ -124,23 +124,23 @@ const NEN = {
 /* ================= NHÂN VẬT ================= */
 const DANG = {
   nam: { toc: 'dung', ao: '#d8432b', quan: '#2f4a6b', giong: 'Minh Quân' },
-  me: { toc: 'bui', tocMau: '#4b4542', ao: '#8d5a86', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Thanh Mai trầm' },
-  bo: { toc: 'ngan', tocMau: '#77706b', ao: '#5f7f58', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Anh Dũng già' },
-  ba: { toc: 'bui', tocMau: '#d9d4cf', ao: '#7a5540', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Thu Hương già' },
-  ong: { toc: 'hoi', tocMau: '#d9d4cf', ao: '#8b8170', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Anh Dũng già' },
+  me: { toc: 'bui', tocMau: '#4b4542', ao: '#8d5a86', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Thanh Mai' },
+  bo: { toc: 'ngan', tocMau: '#77706b', ao: '#5f7f58', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Anh Dũng' },
+  ba: { toc: 'bui', tocMau: '#d9d4cf', ao: '#7a5540', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Thu Hương' },
+  ong: { toc: 'hoi', tocMau: '#d9d4cf', ao: '#8b8170', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Anh Dũng' },
   co: { toc: 'non', ao: '#f0b93a', cham: RED, quan: '#2d2a33', nu: 1, giong: 'Ngọc Hân' },
-  em_gai: { toc: 'haibim', ao: '#f08fa6', quan: '#4f6fa3', nu: 1, be: .78, giong: 'Bé Bông' },
-  ban_nam: { toc: 'mu', muMau: BLUE, ao: '#e88b3a', quan: '#3d4656', giong: 'Anh Dũng trẻ' },
-  ban_nu: { toc: 'dai', tocMau: '#3a2a24', ao: '#57b0a0', quan: '#3d4656', nu: 1, giong: 'Ngọc Trâm' },
+  em_gai: { toc: 'haibim', ao: '#f08fa6', quan: '#4f6fa3', nu: 1, be: .78, giong: 'Ngọc Hân' },
+  ban_nam: { toc: 'mu', muMau: BLUE, ao: '#e88b3a', quan: '#3d4656', giong: 'Anh Dũng' },
+  ban_nu: { toc: 'dai', tocMau: '#3a2a24', ao: '#57b0a0', quan: '#3d4656', nu: 1, giong: 'Ngọc Hân' },
   tu_van: { toc: 're', ao: '#f7f7f4', quan: '#23334d', cavat: '#2046aa', giong: 'Anh Dũng' },
   tu_van_nu: { toc: 'bob', ao: '#f7f7f4', quan: '#23334d', cavat: RED, nu: 1, giong: 'Thanh Mai' },
-  thay: { toc: 're', tocMau: '#4b4542', ao: '#6b7f9e', quan: '#2f3440', kinh: 1, giong: 'Minh Quân trầm' },
-  co_giao: { toc: 'bob', ao: '#4b79b8', quan: '#2f3440', kinh: 1, nu: 1, giong: 'Ngọc Trâm' },
-  chu: { toc: 'hoi', ao: '#4b5563', quan: '#2b2f38', ria: 1, giong: 'Minh Quân trầm' },
+  thay: { toc: 're', tocMau: '#4b4542', ao: '#6b7f9e', quan: '#2f3440', kinh: 1, giong: 'Anh Dũng' },
+  co_giao: { toc: 'bob', ao: '#4b79b8', quan: '#2f3440', kinh: 1, nu: 1, giong: 'Ngọc Hân' },
+  chu: { toc: 'hoi', ao: '#4b5563', quan: '#2b2f38', ria: 1, giong: 'Anh Dũng' },
   cho_vang: { cho: 1, long: '#e3a43f', bung: '#f8e2b0', tai: '#b06d24', vong: RED, be: .86, giong: 'Anh Dũng' },
   cho_muc: { cho: 1, long: '#3f3735', bung: '#9a887b', tai: '#221d1c', vong: '#2f7fd0', be: .9, giong: 'Anh Dũng' },
-  nhan_vien: { toc: 'mu', muMau: '#3f8f6b', ao: '#3f8f6b', quan: '#3d4656', giong: 'Hoàng Khôi' },
-  giang_ho: { toc: 'troc', tocMau: '#3b3633', ao: '#26262b', quan: '#1d1d22', kinhDen: 1, dayVang: 1, seo: 1, giong: 'Bá Vương' }, // người đòi nợ, cho vay nặng lãi
+  nhan_vien: { toc: 'mu', muMau: '#3f8f6b', ao: '#3f8f6b', quan: '#3d4656', giong: 'Minh Quân' },
+  giang_ho: { toc: 'troc', tocMau: '#3b3633', ao: '#26262b', quan: '#1d1d22', kinhDen: 1, dayVang: 1, seo: 1, giong: 'Anh Dũng' }, // người đòi nợ, cho vay nặng lãi
 };
 const VAI = [['cho muc|muc|cho den', 'cho_muc'], ['cho vang|vang|cho|cun', 'cho_vang'], ['em gai|be gai|chau be|con gai nho', 'em_gai'], ['ba noi|ba ngoai|ba cu|^ba$', 'ba'], ['ong noi|ong ngoai|ong cu|^ong$', 'ong'],
   ['nu tu van|chi tu van|co tu van', 'tu_van_nu'], ['tu van|anh tu van|giam doc|trung tam', 'tu_van'], ['co giao|giang vien nu', 'co_giao'], ['thay|giang vien|giao su', 'thay'],
@@ -419,7 +419,7 @@ function parse(src) {
     const so = x => { const m = String(x).replace(/\s/g, '').match(/^([−–+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(?![\d,.]|tr|k)/i); return m ? (/[−–-]/.test(m[1]) ? -1 : 1) * +m[2].replace(/\./g, '') : null; }, viet = v => (v < 0 ? '-' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+$)/g, '.');
     new Set(kb.canh.flatMap(c => c.y.map(y => y.khung)).filter(B => B && B.kieu === 'hoadon')).forEach(B => { const q = B.d.findIndex(r => r.dam); if (q < 1) return; const v = B.d.slice(0, q).map(r => so(r.b)), chot = so(B.d[q].b); if (chot == null || v.includes(null)) return; const tong = v.reduce((x, y) => x + y, 0); if (tong !== chot) kb.bao.push(`Hóa đơn "${B.ten}" tính chưa khớp: cộng trừ ra ${viet(tong)} nhưng dòng "${B.d[q].a}" ghi ${B.d[q].b}. Hãy xem lại số.`); }); }
   kb.chinh = chinh; kb.toi = /(^|[^\p{L}])tôi(?![\p{L}])/iu.test(kb.canh.flatMap(c => c.y.filter(y => y.loai === 'ke').map(y => y.loi)).join(' '));
-  if (!kb.ke) kb.ke = kb.toi ? kb.vai[chinh].giong : 'Anh Dũng';
+  kb.ke = 'Minh Quân'; // giọng kể cố định; GIỌNG KỂ trong kịch bản chỉ còn dùng để biết ai là người tự kể
   if (!kb.ten) kb.ten = 'Chuyện chưa đặt tên';
   if (!kb.nhac) kb.nhac = /buồn|khóc|mẹ|nhớ|nợ/i.test(tatCa) ? 'tram_lang' : 'nhe_nhang';
   let truoc = null;
@@ -472,8 +472,10 @@ function chiaPhu(loi) { const MAX = 50, vu = loi.match(/[^.!?…,;:]+[.!?…,;:]
 /* ================= DÒNG THỜI GIAN ================= */
 const soTieng = s => String(s).split(/\s+/).filter(Boolean).length;
 const uoc = y => y.loi ? Math.max(.9, soTieng(y.loi) / 3.9) : 2;
+// ai nói, vai nam hay nữ, giọng của vai, kịch bản có tự ghi giọng không (ep); engine/quy_tac_giong.py chốt giọng cuối cùng
+const giongCau = (kb, ai) => ai ? { ai, ke: 0, giong: kb.vai[ai].giong, nu: DANG[kb.vai[ai].dang].nu ? 1 : 0, ep: kb.vai[ai].rieng ? 1 : 0 } : { ai: kb.toi ? kb.chinh : null, ke: 1, giong: kb.ke, nu: kb.toi && DANG[kb.vai[kb.chinh].dang].nu ? 1 : 0 };
 function loiCua(kb) { // danh sách câu cần đọc
-  const r = []; kb.canh.forEach((c, i) => c.y.forEach((y, j) => { if (y.loi) r.push({ i, j, loi: y.loi, ai: y.ai || null, giong: y.loai === 'noi' ? kb.vai[y.ai].giong : y.doc ? kb.vai[y.doc].giong : kb.ke, loai: y.loai, cam: y.d.cam }); })); return r; }
+  const r = []; kb.canh.forEach((c, i) => c.y.forEach((y, j) => { if (y.loi) r.push({ i, j, loi: y.loi, ...giongCau(kb, y.loai === 'noi' ? y.ai : y.doc), loai: y.loai, cam: y.d.cam }); })); return r; }
 const nangNhat = (B, hang) => { if (!B || B.kieu !== 'hoadon' || !hang || hang.length !== 1) return -1; let q = -1, v = 0; B.d.forEach((r, i) => { if (r.dam || !doSo(r.b)) return; const x = +String(r.b).replace(/\D/g, '') || 0; if (x > v) { v = x; q = i; } }); return hang[0] === q ? q : -1; };
 /* phụ đề từng chữ: chia giờ cho từng từ theo tiếng thật.
    nh = các đoạn có tiếng [[đầu, cuối], …] (giây, tính từ đầu câu). Chỗ giọng ngắt được ghim vào dấu câu gần nhất. */

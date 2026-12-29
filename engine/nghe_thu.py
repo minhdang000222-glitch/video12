@@ -8,6 +8,7 @@ import capcut_tts as CC  # noqa: E402
 from may_tinh import ffmpeg_exe, utf8  # noqa: E402
 
 CAU = 'Xin chào, đây là giọng đọc của phim. Ngày mai trời lại sáng, mình cùng nhau đi tiếp nhé!'
+CAU_ANH = 'Hello, this is the voice of the film. The sun comes up again tomorrow, so let us keep going together!'
 
 
 def main(out):
@@ -15,7 +16,7 @@ def main(out):
     os.makedirs(out, exist_ok=True)
     wav = [os.path.join(out, f'g_{i:02d}.wav') for i in range(len(CC.GIONG))]
     meta = []
-    for g, w, e in zip(CC.GIONG, wav, CC.doc_nhieu([(CAU, g, w) for g, w in zip(CC.GIONG, wav)])):
+    for g, w, e in zip(CC.GIONG, wav, CC.doc_nhieu([(CAU_ANH if g.get('ngon') == 'en' else CAU, g, w) for g, w in zip(CC.GIONG, wav)])):
         if e:                                       # một giọng lỗi thì bỏ qua, làm tiếp giọng khác
             print('LOI', g['ten'], e, flush=True)
             continue

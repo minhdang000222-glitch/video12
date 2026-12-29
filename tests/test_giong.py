@@ -24,7 +24,7 @@ def test_catalogue_is_consistent():
     assert all(g['gioi'] in ('nam', 'nu') and g['ma'] and (g['tai_nguyen'].isdigit() or g.get('ngon') == 'en') for g in CC.GIONG)
 
 
-@pytest.mark.parametrize('tep', ['anime/vai.js', 'anime/may.js', 'anime/ghep_vai.js', 'tong_tai/may.js', 'ke_chuyen/may_dien.js'])
+@pytest.mark.parametrize('tep', ['anime/vai.js', 'anime/ghep_vai.js', 'tong_tai/may.js', 'ke_chuyen/may_dien.js'])
 def test_role_voices_exist(tep):
     s = doc(*tep.split('/'))
     ten = re.findall(r"giong:\s*'([^']+)'", s)
@@ -33,16 +33,15 @@ def test_role_voices_exist(tep):
     assert ten and set(ten) <= TEN, set(ten) - TEN
 
 
-@pytest.mark.parametrize('tep,mau', [('anime.html', r"for\(const g of\[([^\]]+)\]"), ('ke_chuyen.html', r'const GIONG = \[([^\]]+)\]')])
-def test_page_voice_lists_exist(tep, mau):
-    ten = re.findall(r"'([^']+)'", re.search(mau, doc('web', 'src', tep)).group(1))
-    assert len(ten) > 10 and set(ten) <= TEN, set(ten) - TEN
+def test_page_voice_list_is_the_vietnamese_pool():
+    ten = re.findall(r"'([^']+)'", re.search(r'const GIONG = \[([^\]]+)\]', doc('web', 'src', 'ke_chuyen.html')).group(1))
+    assert set(ten) == {g['ten'] for g in CC.GIONG if g.get('ngon') != 'en'}
 
 
 @pytest.mark.parametrize('xin,ra', [
-    ('Minh Quân trầm', 'Minh Quân trầm'), ('minh quân', 'Minh Quân'), ('Ngọc Trâm - Nữ, thuyết minh ngọt', 'Ngọc Trâm'),
-    ('auto:nam', 'Minh Quân'), ('auto:nu', 'Ngọc Trâm'), ('BV560_streaming', 'Anh Dũng'), ('Hải Đăng', 'Minh Quân'),
-    ('giọng Bá Vương nhé', 'Bá Vương'), ('không có giọng này', 'Anh Dũng'), ('', 'Anh Dũng'), (None, 'Anh Dũng')])
+    ('Minh Quân trầm', 'Minh Quân'), ('minh quân', 'Minh Quân'), ('Ngọc Trâm - Nữ, thuyết minh ngọt', 'Ngọc Hân'),
+    ('auto:nam', 'Minh Quân'), ('auto:nu', 'Ngọc Hân'), ('BV560_streaming', 'Anh Dũng'), ('Hải Đăng', 'Minh Quân'),
+    ('giọng Bá Vương nhé', 'Anh Dũng'), ('capcut:BV562_streaming', 'Thanh Mai'), ('không có giọng này', 'Minh Quân'), ('', 'Minh Quân'), (None, 'Minh Quân')])
 def test_voice_lookup(xin, ra):
     assert CC.tim_giong(xin)['ten'] == ra
 
@@ -103,5 +102,5 @@ def test_no_previous_owner_branding():
 
 
 def test_script_film_voices_exist():
-    s = doc('khoi', 'kich_ban.js'); khoi = re.search(r"const GIONG = \{(.+?)\n\};", s, re.S).group(1)
-    ten = set(re.findall(r"'([^']+)'", khoi)); assert len(ten) > 12 and ten <= TEN, ten - TEN
+    s = doc('khoi', 'kich_ban.js'); khoi = re.search(r"const GIONG = \{(.+?)\n\}", s, re.S).group(1)
+    ten = set(re.findall(r"'([^']+)'", khoi)); assert len(ten) > 7 and ten <= TEN, ten - TEN

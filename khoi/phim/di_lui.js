@@ -29,7 +29,7 @@ const om = (n, g, t) => { n.chi(0, -.42, .3, .72); n.chi(1, .42, .3, .72); g.pos
 
 export default {
   ten: 'Cả phố đi lùi suốt 90 năm', nhac: 'tuoi_sang', duoi: 1.3,
-  giong: { toi: 'Minh Quân', me: 'Thanh Mai trầm', ong: 'Anh Dũng già' },
+  giong: { toi: 'Minh Quân', me: 'Thanh Mai', ong: 'Anh Dũng' },
   doan: [
     { loi: 'Ở phố tôi, ai cũng phải *đi* *lùi.*', canh: [
       { phan: 1.1, tam: [0, 0, 4], rong: 15, fov: 44, may: [[1.2, 1.5, 15.5], [0, 2.5, 2], [.8, 1.9, 13.6], [0, 2.4, 2]], tieuDe: [['CẢ PHỐ', '#fff'], ['ĐI LÙI?!', '#ffd23f']], am: [[0, 'vut', 1], [.1, 'buoc', 1], [.45, 'buoc', 1], [.8, 'buoc', 1]], dung: w => { phoi(w); const f = dan(w, [['toi', .1, 8, 0, -1.6, 0], ['me', -1.9, 5.6, 0, -1.6, 1], ['bo', 2.0, 5.2, 0, -1.7, 2], ['ba', -3, 1.6, 0, -1.2, .5], ['co', .9, 1.4, 0, -1.6, 3], ['chu', 3.1, .6, 0, -1.5, 1.5], ['be', -1.0, .2, 0, -1.4, 2.4]]); return ({ t }) => f(t); } },

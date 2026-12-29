@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import stroke
 import kichban as KB
 import capcut_tts as CC
+import quy_tac_giong as QT
 from may_tinh import ffmpeg_exe, utf8
 from thuong_hieu import TH
 
@@ -117,10 +118,12 @@ def tts_all(texts, voice, work):
                 tone = (np.sin(np.arange(n) / 44100 * 2 * np.pi * 180) * 600).astype(np.int16)
                 w.writeframes(tone.tobytes())
         return outs
-    g = CC.tim_giong(voice or 'auto:nam')
-    VOICES[:] = [CC.nhan(x) for x in CC.GIONG]
+    g = QT.nguoi_ke(QT.ngon_ngu(texts, {'voice': voice}))          # one speaker, so always the fixed narrator (quy_tac_giong.py)
+    if voice and CC.tra_giong(voice) is not g:
+        log('Giọng kể cố định, không dùng giọng được xin:', voice)
+    VOICES[:] = [CC.nhan(g)]
     USED_VOICE[0] = CC.nhan(g)
-    log('Giọng:', USED_VOICE[0])
+    log('Giọng kể:', USED_VOICE[0], g['ma'])
     loi = CC.doc_nhieu([(t, g, o) for t, o in zip(texts, outs)], lambda i, e: log(f'  giọng {i + 1}/{len(texts)}', e or ''))
     hong = [(i, e) for i, e in enumerate(loi) if e]
     if hong:

@@ -22,7 +22,7 @@ def mo(p):
     except Exception: b = p.chromium.launch(args=a, env=mt, channel='chrome')
     pg = b.new_page(); pg.set_default_timeout(0); loi = []; pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/phim.html'); pg.evaluate('san()'); return b, pg, loi
 DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
-def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
+def tuy(job): return {'kieu': job.get('che', '')}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 def giong(job, tam):
     import dung_phim as D
@@ -30,7 +30,7 @@ def giong(job, tam):
     with sync_playwright() as p:
         b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
-        G, kt = D.doc_giong(kb['loi'], tam)
+        G, kt = D.doc_giong(kb['loi'], tam, job)
         if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)

@@ -12,10 +12,11 @@ const MAU = { 'đỏ': '#e2392f', cam: '#ee6c22', 'vàng': '#f7bf14', 'xanh lá'
 const DS = Object.keys(MAU).sort((a, b) => b.length - a.length).join('|');
 const mauCua = (d, viet, anh) => { const a = d.match(new RegExp(`(?:^| )(?:${viet})(?: [^ ]+)? (${DS}) `, 'u')) || d.match(new RegExp(` (${DS})(?: [^ ]+)? (?:${anh})`, 'u')); return a ? MAU[a[1]] : ''; };
 const AO = ['#ee6c22', '#1fa386', '#8450c4', '#2f7fd0', '#e2486e', '#4c9a3f', '#f7bf14', '#58709c'], TOC = ['#a8562a', '#6a4434', '#7a4030', '#c08a3a', '#4a3630', '#8a4630'];
+// the voice of each kind of person; engine/quy_tac_giong.py keeps people apart and has the last word
 const GIONG = {
-  vi: { trai: ['Minh Quân cao', 'Anh Dũng trẻ'], gai: ['Bé Bông', 'Ngọc Hân'], nam: ['Minh Quân', 'Anh Dũng trẻ', 'Anh Dũng'], nu: ['Ngọc Hân', 'Thu Hương', 'Thanh Mai'], bo: ['Anh Dũng', 'Minh Quân trầm'], me: ['Thanh Mai trầm', 'Thu Hương'], ong: ['Anh Dũng già', 'Minh Quân trầm'], ba: ['Thu Hương già', 'Thanh Mai trầm'] },
-  en: { trai: ['Jake cao', 'Ryan'], gai: ['Chloe cao', 'Emma'], nam: ['Jake', 'Ryan'], nu: ['Chloe', 'Emma', 'Grace'], bo: ['Henry', 'Ryan'], me: ['Grace', 'Emma'], ong: ['George', 'Henry'], ba: ['Grace già', 'Grace'] },
-};
+  vi: { trai: 'Minh Quân', gai: 'Ngọc Hân', nam: 'Minh Quân', nu: 'Ngọc Hân', bo: 'Anh Dũng', me: 'Thanh Mai', ong: 'Anh Dũng', ba: 'Thu Hương' },
+  en: { trai: 'Jake', gai: 'Chloe', nam: 'Jake', nu: 'Chloe', bo: 'Dorian', me: 'Grace', ong: 'Dorian', ba: 'Grace' },
+}, NU = ['gai', 'nu', 'me', 'ba'];
 export function taNguoi(ten, ta, i) {
   const d = tu(`${ta} ${ten}`), nu = co(d, 'nữ|cô|mẹ|má|bà|chị|gái|em gái|vợ|nàng|woman|girl|mom|mother|lady|grandma|grandmother|sister|aunt|wife|female|queen|waitress|she|mrs|ms|miss');
   const be = co(d, 'bé|nhóc|tiểu học|mẫu giáo|em gái|em trai|con gái nhỏ|kid|little|child|toddler|small') || /\b([4-9]|1[01]) (tuổi|years?|year-old)/.test(d), gia = co(d, 'ông|bà|cụ|già|bác|grandpa|grandfather|grandma|grandmother|old|elderly|elder'), lon = co(d, 'bố|ba|cha|mẹ|má|chú|cô|bác|thầy|sếp|giám đốc|thị trưởng|trưởng|cảnh sát|bảo vệ|bác sĩ|chủ|dad|father|mom|mother|uncle|aunt|teacher|boss|mayor|sheriff|police*|officer|guard|doctor|principal|coach|owner|man|woman|neighbor|farmer|chef|baker|king|mr|mrs');
@@ -102,9 +103,9 @@ const NHANH = true;
 const gocRieng = (m, cx, cy, cz, d, mu) => m === 'cao' && mu ? [[cx + .5, cy + d * .5, cz + d * .92], [cx, cy - .3, cz], [cx - .1, cy + d * .44, cz + d * .8], [cx, cy - .2, cz]] : m === 'cao' ? [[cx + .6, cy + d * .95, cz + d * .62], [cx, cy - .7, cz], [cx - .2, cy + d * 1.02, cz + d * .5], [cx, cy - .7, cz]] : m === 'thap' ? [[cx + d * .22, .35, cz + d * .82], [cx, cy + .55, cz], [cx + d * .12, .4, cz + d * .72], [cx, cy + .7, cz]] : m === 'xa' ? [[cx + 2.4, cy + 3.4, cz + d * 1.5], [cx, cy + 1, cz], [cx + .6, cy + 2.4, cz + d * 1.3], [cx, cy + .9, cz]] : [[cx + .25, cy + .15, cz + d * .72], [cx, cy + .1, cz], [cx + .1, cy + .12, cz + d * .6], [cx, cy + .1, cz]];
 const goc = (k, cx, cy, cz, d) => { const a = (g, r, y) => [cx + Math.sin(g) * r, y, cz + Math.cos(g) * r], n = [cx, cy, cz]; return [[a(.12, d, cy + .35), n, a(.04, d * .86, cy + .2), n], [a(-.32, d, cy + .5), n, a(-.22, d * .92, cy + .3), n], [a(.1, d, .75), [cx, cy + .12, cz], a(-.08, d * .92, .95), [cx, cy + .12, cz]], [a(.32, d, cy + .5), n, a(.22, d * .92, cy + .3), n], [a(-.28, d, cy + .3), n, a(.2, d * .96, cy + .3), n], [a(.18, d * 1.04, cy + 2), n, a(.08, d * .92, cy + 1.2), n]][k % 6]; };
 
-export function phim(script, tuy = {}) {
-  const kb = docKichBan(script), en = kb.ngon === 'en', V = {}, giong = {}, dung_ = new Set(), G = GIONG[kb.ngon];
-  Object.entries(kb.vai).forEach(([ten, ta], i) => { const q = taNguoi(ten, ta, i); V[ten] = q.o; if (q.nv) { giong[ten] = q.nv.giong[kb.ngon]; dung_.add(giong[ten]); return; } const ds = ten === kb.keBoi && q.loai === 'trai' ? G.nam : ten === kb.keBoi && q.loai === 'gai' ? G.nu : G[q.loai]; giong[ten] = ds.find(x => !dung_.has(x)) || ds[0]; dung_.add(giong[ten]); }); if (tuy.giong_ke) giong[kb.keBoi] = tuy.giong_ke;
+export function phim(script) {
+  const kb = docKichBan(script), en = kb.ngon === 'en', V = {}, giong = {}, nu = {}, G = GIONG[kb.ngon];
+  Object.entries(kb.vai).forEach(([ten, ta], i) => { const q = taNguoi(ten, ta, i); V[ten] = q.o; giong[ten] = q.nv ? q.nv.giong[kb.ngon] : G[q.loai]; nu[ten] = NU.includes(q.loai) ? 1 : 0; });
   let dem = 0, truoc = null, socTruoc = false; const doan = [];
   if (kb.doan[0]?.may === 'xa') kb.doan[0].may = null; // the opening line has to show the rule, never from far away
   kb.doan.forEach((d, i) => {
@@ -130,10 +131,10 @@ export function phim(script, tuy = {}) {
       else if (d.ket && ds.length > 1 && !dong) { dat_(chinh, 1); dat_(null, 1.2, 1); } // the closing line ends on everybody
       else if (dai > 4.4 && !dong) { dat_(null, 1.1); dat_(chinh, 1, 1); dat_(gachTo ? null : thay.find(x => x !== chinh) || null, 1, 1); } else if (dai > (NHANH ? 2.3 : 3) || (soc && ds.length > 1)) { if (dam && ds.length) { dat_(null, 1); dat_(v ? null : chinh, 1, 1); } else if (v) { dat_(null, 1); dat_(null, 1, 1); } else { const dau = i % 3 === 1 && !doiCanh; dat_(dau ? chinh : null, 1); dat_(dau ? null : chinh, 1, 1); } } else dat_(ds.length === 1 && !gachTo && !dam && !doiCanh && i % 2 && !v ? chinh : null, 1);
     }
-    doan.push({ loi: d.loi, ai: d.ai || kb.keBoi, nghi: d.ket ? .35 : /…|\.\.\.$/.test(d.loi) ? .4 : .08, canh }); truoc = { noi: d.noi, ng, cho }; socTruoc = soc;
+    doan.push({ loi: d.loi, ai: d.ai || kb.keBoi, ke: d.ai ? 0 : 1, nghi: d.ket ? .35 : /…|\.\.\.$/.test(d.loi) ? .4 : .08, canh }); truoc = { noi: d.noi, ng, cho }; socTruoc = soc;
   });
   const nhac = ['tuoi_sang', 'nhe_nhang', 'tram_lang'].includes(kb.nhac) ? kb.nhac : 'tuoi_sang';
-  return { ten: kb.ten || (en ? 'Untitled' : 'Chưa đặt tên'), ngon: kb.ngon, nhac, duoi: .7, giong, doan, bao: kb.bao, bai: kb.bai };
+  return { ten: kb.ten || (en ? 'Untitled' : 'Chưa đặt tên'), ngon: kb.ngon, nhac, duoi: .7, giong, nu, doan, bao: kb.bao, bai: kb.bai };
 }
 
 function dungCanh(w, d, ds, dam, { v, cx, cz, en, hu = [], gan, chinh, lui }) {

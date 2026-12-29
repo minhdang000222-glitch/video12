@@ -37,7 +37,7 @@ def test_pages_open(cong, trang):
 
 def test_voice_list_is_capcut(cong):
     ma, d = goi(cong, '/api/giong')
-    assert ma == 200 and 'Ngọc Trâm' in d and 'thuyết minh ngọt' in d
+    assert ma == 200 and len(json.loads(d)['voices']) == 11 and 'Minh Quân - Nam trẻ, tự tin' in d and 'Giọng nam năng động II' in d
 
 
 def test_other_sites_are_refused(cong):

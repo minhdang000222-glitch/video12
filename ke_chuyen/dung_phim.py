@@ -29,15 +29,16 @@ def sach(t, rx, mp):
     t = re.sub(r'["“”\[\]{}<>#|_~^@*()]', ' ', t); t = re.sub(r'\s*,\s*([.!?])', r'\1', t)
     return re.sub(r'\s+', ' ', re.sub(r'(\s*,\s*){2,}', ', ', t)).strip(' ,')
 def sach_en(t): return re.sub(r'\s+', ' ', re.sub(r'["“”\[\]{}<>#|_~^@*()]', ' ', t.replace('…', ', ').replace('...', ', ').replace('–', ', ').replace('—', ', '))).strip(' ,')
-def doc_giong(loi, work):
-    """Đọc từng câu bằng giọng CapCut (engine/capcut_tts.py). CapCut đọc một câu lúc nào cũng như nhau nên chỉ cần một lượt."""
-    rx, mp = phat_am(); ra = []
+def doc_giong(loi, work, job=None):
+    """Đọc từng câu bằng giọng CapCut (engine/capcut_tts.py). CapCut đọc một câu lúc nào cũng như nhau nên chỉ cần một lượt.
+    Ai đọc giọng nào do engine/quy_tac_giong.py quyết định."""
+    import capcut_tts as CC, quy_tac_giong as QT
+    rx, mp = phat_am(); ra = []; loi = QT.phan_giong(loi, job); log('\n'.join(QT.nhat_ky(loi)))
     if os.environ.get('FAKE_TTS'):
         for l in loi:
             n = int(SR * max(.8, len(l['loi'].split()) / 4.4)); t = np.arange(n) / SR
             ra.append((np.sin(2 * np.pi * 170 * t) * .12 * np.abs(np.sin(t * 13))).astype(np.float32))
         return ra, []
-    import capcut_tts as CC
     viec = [(sach_en(l['loi']) if CC.tim_giong(l['giong']).get('ngon') == 'en' else sach(l['loi'], rx, mp), CC.tim_giong(l['giong']), os.path.join(work, f'g{i:03d}.wav')) for i, l in enumerate(loi)]; loi_doc = {}
     def xong(i, e):
         log(f"  giọng {i + 1}/{len(loi)} {viec[i][1]['ten']}: {viec[i][0][:50]}" if e is None else f'  lỗi giọng {i + 1}: {e}')
@@ -53,6 +54,14 @@ def doc_giong(loi, work):
             log('  BỎ QUA câu không đọc được:', chu[:60]); wavfile.write(p, SR, np.zeros(int(SR * max(1, len(chu.split()) / 4)), np.int16))
         ra.append(doc_wav(p))
     return ra, [{'cau': l['loi'], 'giong': v[1]['ten'], 'diem': 0 if i in loi_doc else 1, 'mat_tieng': i in loi_doc} for i, (l, v) in enumerate(zip(loi, viec))]
+
+def giong_san(gd, loi):
+    """Tiếng đã thu sẵn trong thư mục gd, hoặc None khi thiếu câu hay thu bằng giọng khác với quy tắc hiện nay."""
+    import quy_tac_giong as QT
+    try:
+        with open(os.path.join(gd, 'kiem_tra.json'), encoding='utf-8') as f: cu = [(k['cau'], k.get('giong')) for k in json.load(f)]
+        return [doc_wav(os.path.join(gd, f'{i:02d}.wav')) for i in range(len(loi))] if cu == [(l['loi'], l['giong']) for l in QT.phan_giong(loi)] else None
+    except FileNotFoundError: return None
 
 def co_tieng(p):
     r, x = wavfile.read(p); return len(x) > r * .15 and float(np.abs(x.astype(np.float64)).max()) > (90 if x.dtype == np.int16 else .003)
@@ -164,7 +173,7 @@ def dung(job, out):
         pg.evaluate('o=>KC.dat(o)', {k: job[k] for k in ('kenh', 'ghichu', 'che') if job.get(k) is not None} | ({} if job.get('kenh') is not None else {'kenh': TH['kenh']}))
         kb = pg.evaluate('s=>{window.kb=KC.parse(s);return {ten:kb.ten,nhac:kb.nhac,bao:kb.bao,loi:KC.loiCua(kb)}}', job['script'])
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem lại kịch bản mẫu.')
-        log(f"Phim: {kb['ten']} – {len(kb['loi'])} câu"); giong, kt = doc_giong(kb['loi'], work); log(f'Giọng xong sau {time.time() - t0:.0f}s')
+        log(f"Phim: {kb['ten']} – {len(kb['loi'])} câu"); giong, kt = doc_giong(kb['loi'], work, job); log(f'Giọng xong sau {time.time() - t0:.0f}s')
         tl = pg.evaluate("([d,nh])=>{window.tl=KC.build(kb,d,nh);return {T:tl.T,phan:tl.phan||[],noi:tl.noi,am:tl.am,canh:tl.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb})),shots:tl.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co}))}}", [[round(len(x) / SR, 3) for x in giong], [nhip_cau(x) for x in giong]])
         nhac = job.get('nhac') or kb['nhac']; tieng_f, env = tron_tieng(tl, giong, nhac, float(job.get('nhac_vol', 50)), work)
         pg.evaluate("async e=>{window.ENV=e;window.G=document.getElementById('c').getContext('2d',{alpha:false});await KC.load([tl]);window.KH=(t,n)=>{KC.draw(G,tl,t,x=>ENV[Math.floor(x*60)]||0,n);return document.getElementById('c').toDataURL('image/jpeg',.92)}}", env)

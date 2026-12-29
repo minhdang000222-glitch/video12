@@ -6,7 +6,7 @@ export const NHAN_VAT = {
     // fixed looks: navy hair with two curved shrimp feelers, a plaster across the nose, freckles, coral headphones round the neck
     khoa: { toc: 'tom', tocMau: '#24457a', bang: '#ff7d5c', tan_nhang: 1, mauMat: '#2f86b8', tai_nghe: '#ff6b4a', co: .9 },
     mac: { ao: '#ffb81f', quan: '#2b4a86', giay: '#f6f1e6', mu_ao: 1 },
-    giong: { vi: 'Minh Quân cao', en: 'Jake cao' },
+    giong: { vi: 'Minh Quân', en: 'Giọng nam năng động II' },
   },
 };
 /** The lead named in a cast line ("Tôm, áo mưa vàng") or null. */

@@ -26,7 +26,7 @@ function quet(k, doc) { // k 0..1: strength of the smear
 }
 const sach = s => s.replace(/\*/g, '');
 
-window.nap = async ten => { await document.fonts.load('800 40px Mont', 'Ắ'); await document.fonts.load('900 40px Mont', 'Ắ'); P = (await import(`./phim/${ten}.js`)).default; return { ten: P.ten, ngon: P.ngon || 'vi', nhac: P.nhac, bao: P.bao || [], bai: P.bai || '', loi: P.doan.filter(d => d.loi).map(d => ({ loi: d.doc || sach(d.loi), giong: P.giong[d.ai || 'toi'], ai: d.ai || 'toi' })) }; };
+window.nap = async ten => { await document.fonts.load('800 40px Mont', 'Ắ'); await document.fonts.load('900 40px Mont', 'Ắ'); P = (await import(`./phim/${ten}.js`)).default; return { ten: P.ten, ngon: P.ngon || 'vi', nhac: P.nhac, bao: P.bao || [], bai: P.bai || '', loi: P.doan.filter(d => d.loi).map(d => ({ loi: d.doc || sach(d.loi), giong: P.giong[d.ai || 'toi'], ai: d.ai || 'toi', ke: d.ke ?? (d.ai && d.ai !== 'toi' ? 0 : 1), nu: P.nu?.[d.ai] })) }; };
 
 // dai: seconds of each spoken line; nhip: where each line has sound, for caption timing
 window.xep = (dai, nhip = []) => {

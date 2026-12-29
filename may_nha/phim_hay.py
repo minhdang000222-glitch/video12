@@ -29,6 +29,25 @@ def cai():
         json.dump(d, fh, ensure_ascii=False, indent=1)
 
 
+def phan_vai(job):
+    """-> a copy of the job with the voice of every character set by engine/quy_tac_giong.py. "Kể" lines are read by one of the characters, the teller."""
+    import kho, story
+    import quy_tac_giong as QT
+    with open(job, encoding='utf-8') as f:
+        d = json.load(f)
+    xin = d.get('giong') or {}; ke = kho.narrator(); ten = [g['vieneu'] for g in kho.giong]
+    goc = [CC.tim_giong(ten[nv['giong']]) for nv in kho.nhan_vat]              # the character's own voice tells man or woman
+    loi = QT.phan_giong([{'loi': b[1], 'ai': kho.nhan_vat[b[2]]['ten'], 'ke': int(b[2] == ke), 'nu': int(goc[b[2]]['gioi'] == 'nu'), 'giong': xin.get(kho.nhan_vat[b[2]]['ten']) or goc[b[2]]['ten'],
+                          'ep': int(kho.nhan_vat[b[2]]['ten'] in xin)} for b in story.parse(d['script'])[1] if b[1]], d)
+    print('\n'.join(QT.nhat_ky(loi)), flush=True)
+    d['giong'] = {l['ai']: l['giong'] for l in loi}
+    moi = os.path.join(CC.DATA, 'phim_hay', 'job.json')
+    os.makedirs(os.path.dirname(moi), exist_ok=True)
+    with open(moi, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False)
+    return moi
+
+
 def dung(job, out):
     if not os.path.exists(os.path.join(PH, 'chay_web.py')):
         os.makedirs(out, exist_ok=True)
@@ -48,6 +67,7 @@ def dung(job, out):
         os.environ['PATH'] = b + os.pathsep + os.environ['PATH']
     out = os.path.abspath(out); job = os.path.abspath(job); os.chdir(PH)
     import chay_web, studio
+    job = phan_vai(job)
 
     class Doc:
         def say(self, engine, text, voice, speed, ra):

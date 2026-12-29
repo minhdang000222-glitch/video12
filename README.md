@@ -54,13 +54,25 @@ Muốn đổi cổng, dùng nút "Claude viết kịch bản" hoặc lấy lời
 
 ### Giọng đọc
 
-Giọng lấy từ CapCut, không cần khóa. Danh sách nằm ở `engine/giong_capcut.json`; các tên có chữ "trầm", "cao", "trẻ", "già" là giọng gốc được chỉnh cao độ. Trong kịch bản, chọn giọng cho vai bằng chữ `giọng`:
+Giọng lấy từ CapCut, không cần khóa. Chỉ dùng 11 giọng trong `engine/giong_capcut.json`; ai đọc giọng nào do `engine/quy_tac_giong.py` quyết định, chung cho mọi kiểu phim:
+
+| | Phim tiếng Việt | Phim tiếng Anh |
+|---|---|---|
+| **Giọng kể, cố định** | Minh Quân | Giọng nam năng động II (Jamal) |
+| **Nhân vật nam** | Anh Dũng, Minh Quân | Dorian, Jake, Giọng nam năng động II |
+| **Nhân vật nữ** | Ngọc Hân, Thu Hương, Thanh Mai | Chloe, Emma, Grace |
+
+- Tiếng của phim xét theo lời đọc, nên giọng Việt không bao giờ đọc phim tiếng Anh và ngược lại.
+- Một nhân vật giữ một giọng cả phim. Các nhân vật được chia giọng khác nhau; hết giọng cùng giới mới dùng lại.
+- Người kể là nam thì nói chuyện trong phim cũng bằng giọng kể. Người kể là nữ thì lời kể vẫn là giọng cố định, lời thoại dùng giọng nữ.
+
+Trong kịch bản, chọn giọng cho nhân vật bằng chữ `giọng`:
 
 ```text
-VAI: Nam = du học sinh nam, giọng Minh Quân; Bà = bà cụ, giọng Thu Hương già
+VAI: Nam = du học sinh nam, giọng Minh Quân; Bà = bà cụ, giọng Thu Hương
 ```
 
-Kịch bản cũ ghi tên giọng VieNeu vẫn dựng được, máy tự đổi sang giọng CapCut gần nhất. Đây là đường gọi không chính thức của CapCut nên có thể ngừng chạy khi họ thay đổi; khi đó sửa ở `engine/capcut_tts.py`. Câu đã đọc được cất trong `.du_lieu/giong/`, dựng lại không phải đọc lại.
+Tên giọng ngoài danh sách, kể cả trong kịch bản cũ, được đổi sang giọng gần nhất. Tệp `job.json` có thể thu hẹp giọng nhân vật bằng `character_voice_pool` hoặc `voice_pool`; `narrator_voice` và `giong_ke` không đổi được giọng kể. Đây là đường gọi không chính thức của CapCut nên có thể ngừng chạy khi họ thay đổi; khi đó sửa ở `engine/capcut_tts.py`. Câu đã đọc được cất trong `.du_lieu/giong/`, dựng lại không phải đọc lại.
 
 ### Chạy từng máy dựng và chạy kiểm tra
 
@@ -103,7 +115,7 @@ Kịch bản mẫu nằm ở `anime/mau/`, `tong_tai/phim/`, `ke_chuyen/MAU_*.tx
 ## Đưa lên mạng (không bắt buộc)
 
 > [!NOTE]
-> Cách này chưa chạy thử lại sau khi đổi sang giọng CapCut, và trang Phim hay ở đây vẫn dùng giọng VieNeu. Bản đã chạy thử là [bản trên máy tính](#chạy-trên-máy-tính-windows).
+> Cách này chưa chạy thử lại sau khi đổi sang giọng CapCut. Bản đã chạy thử là [bản trên máy tính](#chạy-trên-máy-tính-windows).
 
 Trang web chạy trên Cloudflare Workers, phim dựng trên GitHub Actions và cất ở GitHub Releases. Kho công khai được dùng máy dựng miễn phí, nhưng khi đó ai cũng xem được mã, kịch bản và phim.
 
@@ -172,7 +184,7 @@ Mọi thứ trong phim anime là chữ và số trong code, không phải tệp 
 
 ```js
 V('tai_xe', 'Tài xế', ['tài xế', 'bác tài'], {
-  toc: 5, ao: m('#4c9a6a'), aoK: 'so_mi', quan: m('#8a7a5a'), giong: 'Anh Dũng trẻ'
+  toc: 5, ao: m('#4c9a6a'), aoK: 'so_mi', quan: m('#8a7a5a'), giong: 'Anh Dũng'
 });
 ```
 

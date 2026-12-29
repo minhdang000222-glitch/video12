@@ -32,17 +32,19 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    env:
-      PHIM3_HOME: ${{ github.workspace }}/ph_data
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: phim_hay
+          sparse-checkout: |
+            engine
+            may_nha
+            phim_hay
+            web/src
       - uses: actions/checkout@v4
         with:
           repository: kenhgt247/Phim-hay
           ref: ${{ inputs.ph_ref || 'main' }}
-          path: ph
+          path: .phim_hay
           persist-credentials: false
           sparse-checkout: |
             phim3
@@ -56,31 +58,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/venv
-          key: ph-venv-${{ runner.os }}-py312-${{ hashFiles('ph/phim3/requirements.txt') }}-v2
-      - name: Nho mo hinh giong doc
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/huggingface
-            ~/.cache/vieneu
-          key: ph-models-v1
+          key: ph-venv-${{ runner.os }}-py312-${{ hashFiles('.phim_hay/phim3/requirements.txt') }}-capcut1
       - name: Cai thu vien
         if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv ~/venv
-          ~/venv/bin/pip install -r ph/phim3/requirements.txt
-          # Ghim đúng bản đã chạy được: tokenizers 1.0 làm VieNeu báo lỗi 'Tokenizer' object has no attribute 'encode'
-          ~/venv/bin/pip install vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Nhan vat tu them
-        run: |
-          mkdir -p "$PHIM3_HOME/nhan_vat"
-          if [ -d phim_hay/nhan_vat ]; then cp -r phim_hay/nhan_vat/. "$PHIM3_HOME/nhan_vat/"; fi
+          ~/venv/bin/pip install -r .phim_hay/phim3/requirements.txt requests
       - name: Dung phim
         env:
           JOB: ${{ inputs.job }}
         run: |
           printf '%s' "$JOB" > job.json
-          cd ph/phim3 && ~/venv/bin/python -u chay_web.py ../../job.json ../../out
+          ~/venv/bin/python -u may_nha/phim_hay.py job.json out          # giọng CapCut, theo engine/quy_tac_giong.py
       - name: Dua video len
         if: always()
         env:

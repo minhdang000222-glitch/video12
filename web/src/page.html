@@ -212,10 +212,9 @@
     <div class="card">
       <h2><span>3</span>Tạo video</h2>
       <label>Giọng đọc</label>
-      <select id="voice" onchange="localStorage.setItem('xuong_voice', this.value)"><option value="auto:nam">Nam (tự chọn)</option><option value="auto:nu">Nữ (tự chọn)</option></select>
-      <div id="voiceNote" class="muted"></div>
+      <select id="voice" disabled><option value="auto:nam">Minh Quân (giọng kể cố định)</option></select>
       <details id="ntBox" style="margin-top:8px" ontoggle="if(this.open) loadNt()">
-        <summary><b>Nghe thử tất cả giọng rồi chọn</b></summary>
+        <summary><b>Nghe thử tất cả giọng</b></summary>
         <div id="ntList" class="muted" style="margin-top:6px">Đang tải...</div>
       </details>
       <label>Nhạc nền</label>
@@ -1239,15 +1238,6 @@ function copyScore(src, said) {
 }
 
 // ---------------- giọng đọc ----------------
-async function loadVoices() {
-  let g; try { g = await api('/api/giong'); } catch (e) { return; }
-  const sel = $('voice'), keep = localStorage.getItem('xuong_voice') || sel.value;
-  let html = '<optgroup label="Tự chọn"><option value="auto:nam">Nam (tự chọn)</option><option value="auto:nu">Nữ (tự chọn)</option></optgroup>';
-  if (g.voices.length) html += '<optgroup label="Giọng CapCut">' + g.voices.map(v => `<option value="${escH(v)}">${escH(v)}</option>`).join('') + '</optgroup>';
-  sel.innerHTML = html;
-  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
-  $('voiceNote').textContent = `${g.voices.length} giọng CapCut`;
-}
 let NT_POLL = null;
 async function loadNt() {
   let j; try { j = await api('/api/nghethu'); } catch (e) { $('ntList').textContent = e.message; return; }
@@ -1259,18 +1249,9 @@ async function loadNt() {
   }
   if (!j.items.length) { $('ntList').innerHTML = '<p>Chưa có bản nghe thử.</p>' + btn; return; }
   $('ntList').innerHTML = j.items.map(it => {
-    const val = it.label;
-    const name = it.label;
-    return `<div class="pa" style="flex-wrap:wrap"><span class="k" style="flex:1 1 100%">${escH(name)}</span>
-      <audio controls preload="none" src="/a/giong/${it.id}" style="flex:1;min-width:200px;height:36px"></audio>
-      <button class="chip" onclick="chooseVoice('${escH(val).replace(/'/g, "\\'")}')">Chọn</button></div>`;
+    return `<div class="pa" style="flex-wrap:wrap"><span class="k" style="flex:1 1 100%">${escH(it.label)}</span>
+      <audio controls preload="none" src="/a/giong/${it.id}" style="flex:1;min-width:200px;height:36px"></audio></div>`;
   }).join('') + btn;
-}
-function chooseVoice(v) {
-  const sel = $('voice');
-  if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', `<option value="${escH(v)}">${escH(v)}</option>`);
-  sel.value = v; localStorage.setItem('xuong_voice', v);
-  $('voiceNote').textContent = 'Đã chọn: ' + v;
 }
 async function makeNt(btn) {
   btn.disabled = true;
@@ -1282,7 +1263,7 @@ async function start() {
   try {
     [KHO, PA] = await Promise.all([api('/api/kho'), api('/api/phatam')]);
   } catch (e) { return; }
-  show('app'); buildIdx(); buildPaRx(); loadVoices(); loadNhac(); mauSet(MAU);
+  show('app'); buildIdx(); buildPaRx(); loadNhac(); mauSet(MAU);
   $('script').value = localStorage.getItem('xuong_script') || '';
   $('hotText').value = localStorage.getItem('xuong_hot') || '';
   $('phone').value = localStorage.getItem('xuong_contact') || '%%HOTLINE%%';
