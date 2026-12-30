@@ -170,7 +170,7 @@ def dung(job, out):
         b, pg, loi_js = mo_trang(p)
         try: pg.evaluate('d=>KC.themNen(d)', json.load(open(os.path.join(HERE, 'nen', '_them.json'), encoding='utf-8')))   # nơi anh tự thêm trên trang web
         except FileNotFoundError: pass
-        pg.evaluate('o=>KC.dat(o)', {k: job[k] for k in ('kenh', 'ghichu', 'che') if job.get(k) is not None} | ({} if job.get('kenh') is not None else {'kenh': TH['kenh']}))
+        pg.evaluate('o=>KC.dat(o)', {k: job[k] for k in ('kenh', 'ghichu', 'che', 'language') if job.get(k) is not None} | ({} if job.get('kenh') is not None else {'kenh': TH['kenh']}))
         kb = pg.evaluate('s=>{window.kb=KC.parse(s);return {ten:kb.ten,nhac:kb.nhac,bao:kb.bao,loi:KC.loiCua(kb)}}', job['script'])
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem lại kịch bản mẫu.')
         log(f"Phim: {kb['ten']} – {len(kb['loi'])} câu"); giong, kt = doc_giong(kb['loi'], work, job); log(f'Giọng xong sau {time.time() - t0:.0f}s')
